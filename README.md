@@ -16,7 +16,7 @@ Casi todo lo que cambia está en `config.js`, dentro de `SORTEO`. Se puede edita
 | `vencimientoCupon` | Último día para canjear el cupón | `"2026-12-31T12:00:00-04:00"` |
 | `formulario` | Enlace del formulario de Google. Vacío muestra «Inscripciones muy pronto» | `"https://forms.gle/..."` |
 | `instagram` | Cuentas que hay que seguir, sin @ | `["cuenta_uno", "cuenta_dos"]` |
-| `contacto` | Correo de contacto | `"correo@ejemplo.com"` |
+| `contacto` | WhatsApp de contacto | `"0424-0000000"` |
 | `organizadores` | Nombres de los organizadores | `["Nombre Apellido"]` |
 | `ganadores` | Ganadores; al llenarlo, la página pasa a mostrar el resultado | `[{ nombre: "Nombre Apellido", foto: "img/ganadores/1.jpg" }]` |
 | `capturaSorteo` | Imagen de la ruleta al terminar | `"img/ganadores/ruleta.jpg"` |

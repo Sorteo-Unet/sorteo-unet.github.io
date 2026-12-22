@@ -8,7 +8,7 @@ export const SORTEO = {
   vencimientoCupon: "2026-12-31T12:00:00-04:00",
   formulario: "https://docs.google.com/forms/d/e/1FAIpQLScFCq_C42qfsSaZa_K-HD9HlwE8iO81iFGXWIlyPuEpzXt3Sw/viewform?pli=1",
   instagram: ["ceie_unet"],
-  contacto: "",
+  contacto: "0424-7159005",
   organizadores: ["Roberth Olivares", "Ernesto Pernía", "José David Vivas", "José David Fortoul"],
   ganadores: [],
   capturaSorteo: "",
@@ -23,7 +23,7 @@ export const SORTEO = {
     },
     {
       titulo: "Cómo participar",
-      texto: "Sigue en Instagram a {cuentas} y llena el formulario con tu cuenta @unet.edu.ve. Se admite una inscripción por persona y participar es gratis."
+      texto: "Sigue en Instagram a {cuentas}, comenta la publicación del sorteo y llena el formulario con tu cuenta @unet.edu.ve. Se admite una inscripción por persona y participar es gratis."
     },
     {
       titulo: "Plazo",
@@ -39,7 +39,7 @@ export const SORTEO = {
     },
     {
       titulo: "Verificación y entrega",
-      texto: "Cada ganador debe seguir a las cuentas indicadas en el momento del sorteo, responder en 48 horas al aviso enviado a su correo institucional y mostrar su carnet estudiantil a los organizadores. Si no cumple alguna de las tres condiciones, pierde el premio y ese cupón se sortea de nuevo."
+      texto: "Cada ganador debe seguir a las cuentas indicadas en el momento del sorteo, haber comentado la publicación del sorteo, responder en 48 horas al aviso enviado a su correo institucional y mostrar su carnet estudiantil a los organizadores. Si no cumple alguna de estas condiciones, pierde el premio y ese cupón se sortea de nuevo."
     },
     {
       titulo: "Datos personales",
@@ -51,7 +51,7 @@ export const SORTEO = {
     },
     {
       titulo: "Contacto",
-      texto: "Para dudas o reclamos escribe a {contacto}."
+      texto: "Para dudas o reclamos escribe por WhatsApp al {contacto}."
     }
   ]
 };

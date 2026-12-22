@@ -1,4 +1,4 @@
-import { SORTEO as config } from "../config.js?v=9";
+import { SORTEO as config } from "../config.js?v=10";
 
 (() => {
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
@@ -77,8 +77,8 @@ import { SORTEO as config } from "../config.js?v=9";
       enlace.rel = "noopener";
       paso.append(enlace);
     });
-    paso.append(`. Tienes que ${cuentas.length > 1 ? "seguirlas" : "seguirla"} hasta el momento del sorteo.`);
-    if (cuentas.length === 1) paso.previousElementSibling.textContent = "Sigue la cuenta en Instagram";
+    paso.append(`. Tienes que ${cuentas.length > 1 ? "seguirlas" : "seguirla"} hasta el momento del sorteo. También es obligatorio comentar la publicación del sorteo.`);
+    if (cuentas.length === 1) paso.previousElementSibling.textContent = "Sigue la cuenta y comenta";
   }
 
   const fichas = {
@@ -146,7 +146,9 @@ import { SORTEO as config } from "../config.js?v=9";
   if (config.contacto) {
     const contacto = $("#contacto");
     const enlace = $("a", contacto);
-    enlace.href = `mailto:${config.contacto}`;
+    enlace.href = `https://wa.me/${config.contacto.replace(/\D/g, "").replace(/^0/, "58")}`;
+    enlace.target = "_blank";
+    enlace.rel = "noopener";
     enlace.textContent = config.contacto;
     contacto.hidden = false;
   }
