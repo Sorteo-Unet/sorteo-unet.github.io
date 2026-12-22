@@ -1,4 +1,4 @@
-import { limitar, mezclar, VUELTA } from "./trazo.js?v=22";
+import { limitar, mezclar, VUELTA } from "./trazo.js?v=23";
 
 // Tiempos y giro de la escena del ganador. La página y el motor calculan lo mismo por separado, a partir del nombre.
 export const GAJOS = 24;

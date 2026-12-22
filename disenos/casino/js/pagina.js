@@ -1,4 +1,4 @@
-import { SORTEO as config } from "../../../config.js?v=15";
+import { SORTEO as config } from "../../../config.js?v=16";
 
 (() => {
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
@@ -49,6 +49,14 @@ import { SORTEO as config } from "../../../config.js?v=15";
     const palabras = nombre.trim().split(/\s+/);
     return (palabras[0][0] + (palabras.length > 1 ? palabras[palabras.length - 1][0] : "")).toUpperCase();
   };
+
+  const agente = navigator.userAgent;
+  const enIphone = /iPhone|iPad|iPod/.test(agente) || (/Macintosh/.test(agente) && navigator.maxTouchPoints > 1);
+  const enAndroid = /Android/.test(agente);
+  // Navegador que una aplicación lleva dentro: no abre calendarios.
+  const enAplicacion =
+    /Instagram|FBA[NV]|FB_IAB|TikTok|musical_ly|Bytedance|; ?wv\)/i.test(agente) ||
+    (enIphone && !/Safari|Macintosh/.test(agente) && !navigator.standalone);
 
   const cuentas = (config.instagram || []).map((usuario) => String(usuario).trim().replace(/^@/, "")).filter(Boolean);
   const organizadores = config.organizadores || [];
@@ -153,6 +161,36 @@ import { SORTEO as config } from "../../../config.js?v=15";
     contacto.hidden = false;
   }
 
+  const sitio = $('meta[property="og:url"]').content;
+  const invitar = $("#invitar");
+  const compartir = $("#compartir");
+  const recordar = $("#recordar");
+  const enUTC = (fecha) => fecha.toISOString().replace(/[-:]|\.\d+/g, "");
+  const consulta = (datos) => Object.entries(datos).map(([clave, valor]) => `${clave}=${encodeURIComponent(valor)}`).join("&");
+  const google = `https://calendar.google.com/calendar/render?${consulta({
+    action: "TEMPLATE",
+    text: "Sorteo de Navidad: 3 cupones de Devin Max",
+    dates: `${enUTC(sorteo)}/${enUTC(new Date(+sorteo + 1800000))}`,
+    ctz: ZONA,
+    details: `La ruleta gira en vivo y salen los tres ganadores: ${sitio}`,
+    location: sitio,
+  })}`;
+  if (enAplicacion) {
+    recordar.addEventListener("click", (evento) => {
+      evento.preventDefault();
+      const nombre = /Instagram/i.test(agente) ? "Instagram" : "Esta aplicación";
+      $("#recordar-nota").textContent = `${nombre} no deja abrir el calendario desde aquí. Toca los tres puntos de arriba, elige abrir en el navegador e inténtalo de nuevo.`;
+    });
+  } else if (enIphone && !/CriOS|FxiOS|EdgiOS/.test(agente)) {
+    recordar.href = new URL("../../../sorteo.ics", import.meta.url).href;
+  } else if (enAndroid) {
+    recordar.href = `intent://${google.slice(8)}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(google)};end`;
+  } else {
+    recordar.href = google;
+    recordar.target = "_blank";
+    recordar.rel = "noopener";
+  }
+
   if (ganadores.length) {
     const lista = $("#lista-ganadores");
     ganadores.forEach(({ nombre, foto }, i) => {
@@ -228,9 +266,10 @@ import { SORTEO as config } from "../../../config.js?v=15";
     pronto: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: gratis },
     programado: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: `Abren el ${momento(apertura)} para cuentas @unet.edu.ve.`, titulo: "Las inscripciones abren en", etiqueta: "Abre en", meta: apertura },
     abierto: { boton: "Participar ahora", corto: "Participar", enlace: config.formulario, nueva: true, nota: "Entra con tu cuenta @unet.edu.ve: las respuestas desde Gmail u otro correo no cuentan. Una inscripción por persona." },
-    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.`, titulo: "El sorteo empieza en", etiqueta: "Sorteo en", meta: sorteo },
+    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.`, titulo: "El sorteo empieza en", etiqueta: "Sorteo en", meta: sorteo, mensaje: `El ${datos.sorteo} se sortean 3 cupones de Devin Max entre estudiantes de la UNET. Mira la ruleta en vivo:` },
     finalizado: { boton: "Ver a los ganadores", corto: "Ganadores", enlace: "#ganadores", nota: "El sorteo terminó. Gracias por participar.", etiqueta: "Sorteo" },
   };
+  const MENSAJE = `Sorteo de Navidad para estudiantes de la UNET: 3 cupones de Devin Max, de 200 dólares cada uno. Participar es gratis y las inscripciones cierran el ${datos.cierre}:`;
   const estadoEn = (instante) =>
     ganadores.length ? "finalizado" : instante >= cierre ? "cerrado" : !config.formulario ? "pronto" : instante < apertura ? "programado" : "abierto";
   const vestir = (elemento, texto, enlace, nueva) => {
@@ -255,13 +294,14 @@ import { SORTEO as config } from "../../../config.js?v=15";
   let minutoLeido = -1;
   const aplicar = (nuevo) => {
     estado = nuevo;
-    const { boton: texto, corto, enlace, nueva, nota, titulo = "Las inscripciones cierran en", etiqueta = "Cierra en" } = ESTADOS[nuevo];
+    const { boton: texto, corto, enlace, nueva, nota, titulo = "Las inscripciones cierran en", etiqueta = "Cierra en", mensaje = MENSAJE } = ESTADOS[nuevo];
     document.body.dataset.estado = nuevo;
     vestir(boton, texto, enlace, nueva);
     vestir(botonBarra, corto, enlace, nueva);
     notaAccion.textContent = nota;
     tituloCuenta.textContent = titulo;
     etiquetaBarra.textContent = etiqueta;
+    compartir.href = `https://wa.me/?text=${encodeURIComponent(`${mensaje}\n${sitio}`)}`;
   };
   const tic = () => {
     const instante = ahora();
@@ -269,6 +309,7 @@ import { SORTEO as config } from "../../../config.js?v=15";
     if (nuevo !== estado) aplicar(nuevo);
 
     const paraSorteo = sorteo - instante;
+    invitar.hidden = estado === "finalizado" || paraSorteo <= 0;
     falta.hidden = estado === "finalizado" || document.body.dataset.sorteo === "iniciado";
     if (!falta.hidden) {
       const minutos = Math.floor(paraSorteo / 60000);

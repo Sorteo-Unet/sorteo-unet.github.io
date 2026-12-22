@@ -18,7 +18,7 @@ document.querySelector("#en-vivo").scrollIntoView({ behavior: "instant" });
 
 export const simular = async (nombre, cuantos) => {
   if (nombre === "nombres_ruleta") return NOMBRES;
-  if (nombre === "estado_sorteo") return { ahora: new Date().toISOString() };
+  if (nombre === "estado_sorteo") return { ahora: new Date().toISOString(), inscritos: NOMBRES.length };
   if (Date.now() - inicio < ESPERA) return [];
   aviso.remove();
   momento ??= new Date().toISOString();

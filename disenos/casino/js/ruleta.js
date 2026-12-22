@@ -1,9 +1,9 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, estadoSonido } from "./altavoz.js?v=22";
-import { presentar } from "./escena.js?v=22";
+import { alternarSonido, estadoSonido } from "./altavoz.js?v=23";
+import { presentar } from "./escena.js?v=23";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=22").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=23").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;
@@ -30,7 +30,7 @@ const cercaDelSorteo = () => Date.now() + desfase > new Date(SORTEO.sorteo) - 60
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 const azar = (total) => Math.floor(Math.random() * total);
-const rpc = async (nombre) => {
+export const rpc = async (nombre) => {
   if (simular) return (await simular)(nombre, Number(ensayo) || PUESTOS);
   const respuesta = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
     method: "POST",

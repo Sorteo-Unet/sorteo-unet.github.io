@@ -1,6 +1,6 @@
 // Efectos de la propuesta: red neuronal, fuegos, nieve y movimiento con el scroll.
-import { lanzar } from "./fuegos.js?v=22";
-import { montar } from "./lienzos.js?v=22";
+import { lanzar } from "./fuegos.js?v=23";
+import { montar } from "./lienzos.js?v=23";
 
 const $ = (selector) => document.querySelector(selector);
 const quieto = document.documentElement.classList.contains("quieto");
@@ -64,7 +64,9 @@ function iniciar() {
         rafaga(OSCURO);
       }
     }, { threshold: 0.35 });
-    [$(".portada"), premio, $("#organizan")].forEach((zona) => zona && vistos.observe(zona));
+    [premio, $("#organizan")].forEach((zona) => zona && vistos.observe(zona));
+    // En la portada salen cuando la estrella llega a la punta del árbol.
+    document.addEventListener("arbol:estrella", () => rafaga(OSCURO), { once: true });
   }
 
   const mover = () => {

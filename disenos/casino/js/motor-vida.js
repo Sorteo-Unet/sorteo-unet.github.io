@@ -1,4 +1,4 @@
-import { azar, encuadrar, limitar, VUELTA } from "./trazo.js?v=22";
+import { azar, encuadrar, limitar, VUELTA } from "./trazo.js?v=23";
 
 // Red neuronal de «Cómo participar»: los nodos cercanos se unen y el puntero los atrae.
 export const red = (lienzo, _, alPintar) => {

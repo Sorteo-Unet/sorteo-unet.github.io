@@ -12,6 +12,7 @@ export const SORTEO = {
   organizadores: ["Roberth Olivares", "Ernesto Pernía", "José David Vivas", "José David Fortoul"],
   ganadores: [],
   capturaSorteo: "",
+  contadorDesde: 20,
   bases: [
     {
       titulo: "Quién organiza",

@@ -338,7 +338,123 @@ h2,
   box-shadow: none;
 }
 
-/* Arbol 3D: el lienzo sobresale para que la nieve y el brillo no se corten */
+/* Contador de inscritos, compartir y recordatorio */
+.inscritos {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+.inscritos[hidden],
+.invitar[hidden] {
+  display: none;
+}
+
+.inscritos b {
+  color: var(--menta);
+  font-family: var(--titular);
+  font-size: 1.9rem;
+  font-weight: 900;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.invitar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 460px;
+  margin-top: 16px;
+}
+
+.invitar__boton {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.16s var(--salida);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.invitar__boton svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: var(--menta);
+}
+
+.invitar__boton:active {
+  transform: scale(0.97);
+}
+
+.invitar__nota {
+  flex: 1 1 100%;
+  font-size: 0.95rem;
+}
+
+.invitar__nota:empty {
+  display: none;
+}
+
+@media (max-width: 519px) {
+  .invitar__extra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Arbol 3D: el lienzo cubre toda la portada, detras de los textos, para que nada se corte */
+.cielo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cielo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Resplandor detras del arbol: se enciende cuando cae la estrella */
+.cielo::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--y, 0px) - var(--talla, 0px) * 0.8);
+  left: calc(var(--x, 0px) - var(--talla, 0px) * 0.8);
+  width: calc(var(--talla, 0px) * 1.6);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(126 160 255 / 0.42), rgb(96 130 255 / 0.16) 55%, #0000);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 1.4s ease, transform 1.4s var(--salida);
+}
+
+.cielo.viva::before {
+  opacity: 1;
+  transform: none;
+}
+
 .arbol {
   position: relative;
   width: min(100%, 440px);
@@ -350,7 +466,6 @@ h2,
   -webkit-tap-highlight-color: transparent;
 }
 
-.arbol canvas,
 .arbol img {
   position: absolute;
   top: -9%;
@@ -364,6 +479,10 @@ h2,
 @media (max-width: 979px) {
   .js .portada__texto {
     transform: none;
+  }
+
+  .portada__arte {
+    margin-top: 22px;
   }
 }
 
@@ -819,6 +938,10 @@ h2,
 }
 
 @media (min-width: 980px) {
+  .portada__arte {
+    align-self: start;
+  }
+
   /* Entra completo en la primera pantalla */
   .arbol {
     width: min(100%, max(320px, (100svh - 205px) * 0.8));
@@ -947,8 +1070,10 @@ body[data-sorteo="iniciado"] .ruleta__numeros {
   transition: transform 0.2s var(--salida), opacity 0.2s linear;
 }
 
+/* Sin entrar a media luz: las letras se leen desde que asoman */
 .cupon {
-  transition: transform 0.24s var(--salida), opacity 0.24s linear;
+  opacity: 1;
+  transition: transform 0.24s var(--salida);
 }
 
 .riel__luz,

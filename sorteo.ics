@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//CEIE UNET//Sorteo de Navidad//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sorteo-navidad-2026@sorteo-unet.github.io
+DTSTAMP:20261222T220000Z
+DTSTART:20261224T190000Z
+DTEND:20261224T193000Z
+SUMMARY:Sorteo de Navidad: 3 cupones de Devin Max
+LOCATION:https://sorteo-unet.github.io/
+URL:https://sorteo-unet.github.io/
+DESCRIPTION:La ruleta gira en vivo y salen los tres ganadores:
+  https://sorteo-unet.github.io/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El sorteo empieza en 1 hora
+TRIGGER:-PT1H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:El sorteo empieza en 10 minutos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -11,21 +11,26 @@
 <meta property="og:title" content="Sorteo de Navidad: 3 cupones de Devin Max">
 <meta property="og:description" content="Para estudiantes de la UNET. Inscripciones hasta el jueves 24 de diciembre a las 12:00 del mediodía.">
 <meta property="og:url" content="https://sorteo-unet.github.io/">
-<meta property="og:image" content="https://sorteo-unet.github.io/img/portada.jpg">
+<meta property="og:image" content="https://sorteo-unet.github.io/img/portada.jpg?v=23">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="3 cupones de Devin Max para estudiantes de la UNET, con un árbol de Navidad plantado en un chip">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="img/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Sorteo UNET">
 <link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fuentes/instrumentsans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=22">
-<link rel="stylesheet" href="css/escena.css?v=22">
-<link rel="stylesheet" href="css/tema.css?v=22">
+<link rel="stylesheet" href="css/estilos.css?v=23">
+<link rel="stylesheet" href="css/escena.css?v=23">
+<link rel="stylesheet" href="css/tema.css?v=23">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <canvas id="fondo" aria-hidden="true"></canvas>
 <div class="foco" aria-hidden="true"></div>
+<div class="cielo" id="cielo" aria-hidden="true"><canvas></canvas></div>
 <div class="riel" id="riel" aria-hidden="true"><span class="riel__luz"></span><span class="riel__punta"></span></div>
 <div class="guirnalda" aria-hidden="true"><canvas id="guirnalda"></canvas></div>
 
@@ -76,9 +81,15 @@
         <a class="enlace" href="#bases">Ver las bases</a>
       </div>
       <p class="accion__nota entrada" id="accion-nota" style="--retardo:660;--viaje:0px">Gratis · Solo estudiantes de la UNET · Una inscripción por persona</p>
+      <p class="inscritos entrada" id="inscritos" style="--viaje:10px" hidden><b></b> <span></span></p>
+      <div class="invitar entrada" id="invitar" style="--retardo:640">
+        <a class="invitar__boton" id="compartir" href="https://wa.me/?text=https%3A%2F%2Fsorteo-unet.github.io%2F" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Compartir <span class="invitar__extra">por WhatsApp</span></span></a>
+        <a class="invitar__boton" id="recordar" href="sorteo.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16v14H4zM4 11h16M8 3.5v5M16 3.5v5M12 13.5v4M10 15.5h4"/></svg><span>Recordármelo</span></a>
+        <p class="invitar__nota" id="recordar-nota" role="status"></p>
+      </div>
     </div>
     <div class="portada__arte entrada" style="--retardo:200;--viaje:0px">
-      <div class="arbol" id="arbol" role="img" aria-label="Árbol de Navidad en tres dimensiones, plantado en un chip y con luces que se encienden"><canvas aria-hidden="true"></canvas></div>
+      <div class="arbol" id="arbol" role="img" aria-label="Árbol de Navidad en tres dimensiones, plantado en un chip y con luces que se encienden"></div>
       <p class="pista-toques" aria-hidden="true">Quédate quieto, toca 3 veces y lanza fuegos artificiales</p>
     </div>
   </section>
@@ -202,12 +213,13 @@
   <a class="boton boton--chico" id="barra-boton" aria-disabled="true"><span class="boton__borde" aria-hidden="true"><i></i></span><span class="boton__texto">Muy pronto</span><span class="boton__flecha" aria-hidden="true">→</span></a>
 </div>
 
-<script type="module" src="js/pagina.js?v=22"></script>
-<script type="module" src="js/ruleta.js?v=22"></script>
-<script type="module" src="js/efectos.js?v=22"></script>
-<script type="module" src="js/juego.js?v=22"></script>
-<script type="module" src="js/vida.js?v=22"></script>
-<script type="module" src="js/arbol.js?v=22"></script>
-<script type="module" src="js/simbolos.js?v=22"></script>
+<script type="module" src="js/pagina.js?v=23"></script>
+<script type="module" src="js/ruleta.js?v=23"></script>
+<script type="module" src="js/inscritos.js?v=23"></script>
+<script type="module" src="js/efectos.js?v=23"></script>
+<script type="module" src="js/juego.js?v=23"></script>
+<script type="module" src="js/vida.js?v=23"></script>
+<script type="module" src="js/arbol.js?v=23"></script>
+<script type="module" src="js/simbolos.js?v=23"></script>
 </body>
 </html>

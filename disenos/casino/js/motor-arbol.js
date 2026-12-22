@@ -6,6 +6,9 @@ const SUELO = -1.16;
 const LEJOS = 5.4;
 const FOCO = LEJOS / 1.74;
 const INCLINA = 0.17;
+// Entrada: cuándo cae la estrella, cuánto dura su viaje y hasta dónde se ve hacia arriba si el lienzo no llega al borde.
+const CAE = 2.7;
+const VIAJE = 0.95;
 
 const mezclar = (a, b, u) => a + (b - a) * u;
 const limitar = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
@@ -109,7 +112,8 @@ const crecer = (detalle) => {
 
 const COMUN = `
 precision highp float;
-uniform float uT, uOla, uFuerza;
+uniform float uT, uOla, uFuerza, uDifumina;
+float borde(float y) { return 1. - uDifumina * smoothstep(.55, .97, y); }
 vec3 tono(float i) {
   if (i < .5) return vec3(1., .69, .2);
   if (i < 1.5) return vec3(1., .96, .88);
@@ -117,7 +121,7 @@ vec3 tono(float i) {
   return vec3(.68, .62, 1.);
 }
 float prendida(float fase, float altura, float orden) {
-  float on = smoothstep(1.25 + altura * 1.25, 1.4 + altura * 1.25, uT);
+  float on = smoothstep(1.55 + altura * 1.1, 1.7 + altura * 1.1, uT);
   float titila = .66 + .34 * sin(uT * 2.1 + fase * 6.283);
   float carrera = pow(1. - fract(orden * .021 - uT * .16), 7.);
   return on * (titila + carrera * .8) + onda(altura) * 1.5;
@@ -132,28 +136,38 @@ const AGUJAS = [
 attribute vec3 aBase, aPunta, aNormal, aFoco;
 attribute vec4 aDatos;
 attribute float aLado;
-uniform mat4 uVista;
+uniform mat4 uCamara;
 uniform mat3 uGiro;
-uniform float uAspecto, uGrosor;
-varying vec3 vColor;
+uniform vec2 uRueda;
+uniform float uAspecto, uGrosor, uTexto;
+varying vec4 vColor;
+vec3 rodar(vec3 p) { return vec3(uRueda.x * p.x + uRueda.y * p.z, p.y, uRueda.x * p.z - uRueda.y * p.x); }
+// Remolino de la entrada. \`e\` es lo que falta para llegar: casi todas las hojas salen de cerca y unas pocas, de los bordes de la pantalla.
+vec3 vuelo(vec3 fin, vec3 r, float e) {
+  float gira = e * (1.5 + r.x * 2.3);
+  float radio = length(fin.xz) + e * (.75 + 5.4 * r.y * r.y * r.y);
+  vec2 d = normalize(fin.xz + .0001);
+  d = vec2(d.x * cos(gira) - d.y * sin(gira), d.x * sin(gira) + d.y * cos(gira));
+  return vec3(d.x * radio, fin.y + e * (r.z * 3. - 1.05 + sin(gira * 2. + r.z * 6.3) * .3), d.y * radio * (1. - .55 * smoothstep(0., .7, e)));
+}
 void main() {
-  float azar = aDatos.z, altura = aDatos.w;
-  float q = 1. - pow(1. - clamp((uT - .1 - altura * 1.1 - azar * .45) / .95, 0., 1.), 3.);
-  float ang = (1. - q) * (2.4 + azar * 3.2);
-  mat2 g = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
-  vec3 largo = aPunta - aBase;
-  vec2 sale = normalize(aBase.xz + .0001) * (1.1 + azar * 1.3);
-  vec3 base = mix(vec3(sale.x, 1. + altura * .8 + azar * .9, sale.y), aBase, q);
-  base.xz = g * base.xz;
-  largo.xz = g * largo.xz;
-  float o = onda(altura);
-  base.xz *= 1. + o * .06;
-  base.x += sin(uT * 1.1 + altura * 5. + azar) * .0035;
-  vec3 punta = base + largo * (.3 + .7 * q) * (1. + o * .45);
-  vec4 A = uVista * vec4(base, 1.), B = uVista * vec4(punta, 1.);
+  float azar = aDatos.z, altura = aDatos.w, o = onda(altura);
+  vec3 r = fract(azar * vec3(1., 57.31, 211.7));
+  float u = clamp((uT - .05 - altura * .85 - r.x * .55) / 1.75, 0., 1.);
+  float e = pow(1. - u, 2.4);
+  float suelta = smoothstep(.015, .3, e);
+  vec3 fin = aBase;
+  fin.xz *= 1. + o * .06;
+  fin.x += sin(uT * 1.1 + altura * 5. + azar) * .0035;
+  fin = rodar(fin);
+  vec3 base = vuelo(fin, r, e);
+  vec3 cola = vuelo(fin, r, pow(1. - max(u - .032, 0.), 2.4)) - base;
+  cola *= min(1., .36 / (length(cola) + .001));
+  vec3 punta = base + rodar(aPunta - aBase) * (1. + o * .45) * (1. - .7 * suelta) + cola * suelta;
+  vec4 A = uCamara * vec4(base, 1.), B = uCamara * vec4(punta, 1.);
   vec2 d = (B.xy / B.w - A.xy / A.w) * vec2(uAspecto, 1.);
   vec2 perp = normalize(vec2(-d.y, d.x) + 1e-6) / vec2(uAspecto, 1.);
-  A.xy += perp * aLado * uGrosor;
+  A.xy += perp * aLado * uGrosor * (1. + suelta * .4);
   gl_Position = aLado == 0. ? B : A;
 
   float ao = aDatos.x;
@@ -169,9 +183,15 @@ void main() {
   c += tono(aFoco.y) * aFoco.x * prendida(aFoco.z, altura, aFoco.z * 47.) * .62;
   c += vec3(.55, 1., .86) * o * (.3 + .5 * ao);
   c = mix(c, vec3(.012, .035, .17), smoothstep(${(LEJOS - 0.35).toFixed(2)}, ${(LEJOS + 0.95).toFixed(2)}, A.w) * .72);
-  vColor = c;
+  vec3 chispa = r.y < .6 ? vec3(.21, .92, .71) : r.y < .9 ? vec3(.82, .9, 1.) : vec3(1., .78, .36);
+  c = mix(c, chispa * (.7 + .5 * r.z), suelta);
+  float a = smoothstep(0., .14, u) * borde(gl_Position.y / gl_Position.w) * (aLado == 0. ? 1. - .75 * suelta : 1.);
+  // Detrás de los textos pasan atenuadas, para que se puedan leer desde el primer momento.
+  a *= 1. - .68 * suelta * (1. - smoothstep(uTexto - .1, uTexto + .1, gl_Position.x / gl_Position.w));
+  vColor = vec4(c, 1.) * a;
+  if (u <= 0.) gl_Position = vec4(2., 2., 2., 1.);
 }`),
-  `precision highp float; varying vec3 vColor; void main() { gl_FragColor = vec4(vColor, 1.); }`,
+  `precision highp float; varying vec4 vColor; void main() { gl_FragColor = vColor; }`,
 ];
 
 const LUCES = [
@@ -197,7 +217,7 @@ varying vec3 vColor;
 varying float vFuerza;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.;
-  float nucleo = smoothstep(.24, .1, d);
+  float nucleo = (1. - smoothstep(.1, .24, d));
   float halo = pow(max(1. - d, 0.), 2.5) * .58;
   vec3 c = mix(vColor, vec3(1.), .5) * nucleo * min(vFuerza, 1.) + vColor * halo * min(vFuerza, 1.8);
   gl_FragColor = vec4(c, max(nucleo * min(vFuerza, 1.), halo * .5 * min(vFuerza, 1.)));
@@ -213,7 +233,7 @@ uniform float uEscala;
 varying vec3 vColor;
 varying float vGiro;
 void main() {
-  float p = clamp((uT - 1.5 - aDatos.z * .9 - aDatos.w * .3) / .6, 0., 1.);
+  float p = clamp((uT - 1.8 - aDatos.z * .85 - aDatos.w * .3) / .6, 0., 1.);
   float salta = p <= 0. ? 0. : 1. + pow(2., -9. * p) * sin((p * 9. - .75) * 2.094);
   vec3 q = aPos;
   float o = onda(aDatos.z);
@@ -241,7 +261,7 @@ void main() {
   float ventana = smoothstep(.93, .97, dot(ref, normalize(vec3(.6, .25, .7))));
   float borde = pow(1. - n.z, 2.6);
   vec3 c = vColor * (.24 + .86 * luz) + cielo * (.14 + .75 * borde) + vec3(1.) * brillo * .95 + vec3(.8, .9, 1.) * ventana * .22;
-  gl_FragColor = vec4(c, 1.) * smoothstep(1., .9, r);
+  gl_FragColor = vec4(c, 1.) * (1. - smoothstep(.9, 1., r));
 }`,
 ];
 
@@ -301,14 +321,14 @@ void main() {
   p.z += cos(uT * .6 + aCopo.w * 23.) * .1;
   gl_Position = uCamara * vec4(p, 1.);
   gl_PointSize = uEscala * aDatos.y / gl_Position.w;
-  vec2 e = abs(gl_Position.xy / gl_Position.w);
-  vAlfa = smoothstep(1., .62, max(e.x, e.y)) * (.35 + .6 * aCopo.w);
+  vAlfa = (1. - smoothstep(.9, 1.9, abs(p.x))) * (1. - smoothstep(1.1, 1.78, p.y)) * smoothstep(-1.6, -1.1, p.y);
+  vAlfa *= smoothstep(.2, 1.6, uT) * borde(gl_Position.y / gl_Position.w) * (.35 + .6 * aCopo.w);
 }`),
   `precision highp float;
 varying float vAlfa;
 void main() {
   float d = length(gl_PointCoord - .5) * 2.;
-  float a = smoothstep(1., .25, d) * vAlfa;
+  float a = (1. - smoothstep(.25, 1., d)) * vAlfa;
   gl_FragColor = vec4(a);
 }`,
 ];
@@ -319,30 +339,32 @@ attribute vec2 aEsquina;
 uniform mat4 uCamara;
 uniform vec3 uCentro;
 uniform vec2 uTam;
-uniform float uAspecto;
+uniform float uAspecto, uFoco;
 varying vec2 vUv;
+varying float vY;
 void main() {
   vUv = aEsquina;
   gl_Position = uCamara * vec4(uCentro, 1.);
-  gl_Position.xy += aEsquina * uTam * vec2(1. / uAspecto, 1.) * ${FOCO.toFixed(3)};
-  gl_Position.z = -gl_Position.w * uTam.x * 0. + gl_Position.z;
+  gl_Position.xy += aEsquina * uTam * vec2(1. / uAspecto, 1.) * uFoco;
+  vY = gl_Position.y / gl_Position.w;
 }`),
   `precision highp float;
 uniform vec3 uColor;
-uniform float uForma, uAlfa, uGira;
+uniform float uForma, uAlfa, uGira, uDifumina;
 varying vec2 vUv;
+varying float vY;
 void main() {
   float d = length(vUv);
   float a;
   if (uForma < .5) a = pow(max(1. - d, 0.), 2.4);
   else if (uForma < 1.5) {
     vec2 q = mat2(cos(uGira), sin(uGira), -sin(uGira), cos(uGira)) * vUv;
-    float cruz = .0055 / (abs(q.x) + .006) * .0 + max(0., 1. - abs(q.x) * 26.) * pow(max(1. - abs(q.y), 0.), 3.) + max(0., 1. - abs(q.y) * 26.) * pow(max(1. - abs(q.x), 0.), 3.);
+    float cruz = max(0., 1. - abs(q.x) * 26.) * pow(max(1. - abs(q.y), 0.), 3.) + max(0., 1. - abs(q.y) * 26.) * pow(max(1. - abs(q.x), 0.), 3.);
     vec2 s = mat2(.7071, .7071, -.7071, .7071) * q;
     float menor = max(0., 1. - abs(s.x) * 34.) * pow(max(1. - abs(s.y) * 1.7, 0.), 3.) + max(0., 1. - abs(s.y) * 34.) * pow(max(1. - abs(s.x) * 1.7, 0.), 3.);
     a = cruz + menor * .6;
-  } else a = smoothstep(.06, .0, abs(d - .9)) * (1. - smoothstep(.9, 1., d));
-  a *= uAlfa;
+  } else a = (1. - smoothstep(.0, .06, abs(d - .9))) * (1. - smoothstep(.9, 1., d));
+  a *= uAlfa * (1. - uDifumina * smoothstep(.55, .97, vY));
   gl_FragColor = vec4(uColor * a, a * .35);
 }`,
 ];
@@ -435,7 +457,7 @@ const giroX = (a, y, z) => {
   return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, y, z, 1]);
 };
 
-export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
+export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar = () => {}) => {
   const gl = lienzo.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
   if (!gl) throw new Error("Sin WebGL");
 
@@ -515,8 +537,8 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
   };
   armar();
 
-  let alto = 1;
-  let aspecto = 1;
+  let densa = 1;
+  let brillo = false;
   let tiempo = quieto ? 60 : 0;
   let giro = 0.5;
   let vel = 0.42;
@@ -557,16 +579,19 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
 
   const pintar = () => {
     if (!medidas || gl.isContextLost()) return;
+    const { ancho, alto, arbol: lugar } = medidas;
     const inclina = INCLINA + mira[1] * 0.12;
+    const foco = (FOCO * lugar.talla) / alto;
+    // El lienzo cubre toda la portada, pero la cámara deja el árbol centrado en su caja.
     const camara = multiplicar(
-      new Float32Array([FOCO / aspecto, 0, 0, 0, 0, FOCO, 0, 0, 0, 0, -1.4, -1, 0, 0, -6, 0]),
+      new Float32Array([(FOCO * lugar.talla) / ancho, 0, 0, 0, 0, foco, 0, 0, 1 - (2 * lugar.x) / ancho, (2 * lugar.y) / alto - 1, -1.4, -1, 0, 0, -6, 0]),
       giroX(inclina, 0, -LEJOS)
     );
     const rueda = giroY(giro + mira[0] * 0.3);
     const vista = multiplicar(camara, rueda);
     const total = multiplicar(giroX(inclina, 0, 0), rueda);
     const giro3 = new Float32Array([total[0], total[1], total[2], total[4], total[5], total[6], total[8], total[9], total[10]]);
-    const comunes = { uT: tiempo, uOlaV: ola, uFuerzaV: fuerza, uFuerza: fuerza, uOla: ola, uVista: vista, uCamara: camara, uGiro: giro3, uAspecto: aspecto, uEscala: alto * FOCO * 0.5, uGrosor: (0.0044 * FOCO) / Math.sqrt(calidad) };
+    const comunes = { uT: tiempo, uOlaV: ola, uFuerzaV: fuerza, uFuerza: fuerza, uOla: ola, uVista: vista, uCamara: camara, uGiro: giro3, uRueda: [rueda[0], rueda[8]], uAspecto: ancho / alto, uFoco: foco, uDifumina: medidas.difumina ? 1 : 0, uTexto: (2 * (medidas.texto ?? -ancho)) / ancho - 1, uEscala: lugar.talla * densa * FOCO * 0.5, uGrosor: (0.0044 * foco) / Math.sqrt(calidad) };
 
     gl.depthMask(true);
     gl.clearColor(0, 0, 0, 0);
@@ -576,18 +601,21 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
 
-    const u = usar("solidos", { ...comunes, uPieza: giroY(0), uPrende: limitar((tiempo - 0.2) / 0.8) });
+    // La placa crece desde el centro del suelo.
+    const crece = 1 - (1 - limitar(tiempo / 1.1)) ** 4;
+    const planta = new Float32Array([crece, 0, 0, 0, 0, crece, 0, 0, 0, 0, crece, 0, 0, SUELO * (1 - crece), 0, 1]);
+    const u = usar("solidos", { ...comunes, uPieza: planta, uPrende: limitar((tiempo - 0.3) / 0.9) });
     gl.uniform1i(u.uPlaca, 0);
     gl.uniform1i(u.uChip, 1);
-    const cuerpoListo = limitar((tiempo - 1.1) / 0.7);
+    const cuerpoListo = limitar((tiempo - 1.45) / 0.8);
     if (cuerpoListo > 0) {
       const s = cuerpoListo ** 0.5;
       gl.uniformMatrix4fv(u.uPieza, false, new Float32Array([s, 0, 0, 0, 0, 1, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]));
       gl.drawArrays(gl.TRIANGLES, 0, pieza.interior);
-      gl.uniformMatrix4fv(u.uPieza, false, giroY(0));
+      gl.uniformMatrix4fv(u.uPieza, false, planta);
     }
     gl.drawArrays(gl.TRIANGLES, pieza.interior, pieza.base);
-    const nace = limitar((tiempo - 2.35) / 0.8);
+    const nace = limitar((tiempo - CAE) / 0.8);
     const cae = nace <= 0 ? 0 : 1 + 2 ** (-9 * nace) * Math.sin((nace * 9 - 0.75) * 2.094);
     if (cae > 0) {
       const e = giroY(Math.sin(tiempo * 0.9) * 0.75 + (1 - nace) * 9, CIMA + 0.19);
@@ -611,31 +639,51 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
     gl.drawArrays(gl.POINTS, 0, m.aire.cuantos);
 
     gl.disable(gl.DEPTH_TEST);
-    const brilla = limitar((tiempo - 2.4) / 0.5) * (0.82 + 0.18 * Math.sin(tiempo * 2.3));
-    const golpe = tiempo > 2.4 ? Math.exp(-(tiempo - 2.4) * 2.6) : 0;
-    const estrella = [0, CIMA + 0.19, 0];
-    const destello = (forma, tam, color, alfa, gira = 0) => {
+    const cima = [0, CIMA + 0.19, 0];
+    const destello = (forma, tam, color, alfa, gira = 0, centro = cima) => {
       if (alfa < 0.01) return;
-      usar("destellos", { ...comunes, uCentro: estrella, uTam: [tam, tam], uColor: color, uForma: forma, uAlfa: alfa, uGira: gira });
+      usar("destellos", { ...comunes, uCentro: centro, uTam: [tam, tam], uColor: color, uForma: forma, uAlfa: alfa, uGira: gira });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    destello(0, 0.62 + golpe * 0.9, [1, 0.72, 0.28], (0.5 + golpe + fuerza * 0.3) * brilla);
-    destello(1, 0.62 + golpe * 1.1, [1, 0.93, 0.72], (0.85 + golpe) * brilla, tiempo * 0.12);
-    if (golpe > 0.02) destello(2, (1 - golpe) * 2.4 + 0.1, [1, 0.9, 0.6], golpe * 0.8);
+    // La estrella cruza el cielo desde el borde de la pantalla y deja una estela.
+    const orilla = Math.min(4.6, (lugar.x / lugar.talla) * 2 * (LEJOS / FOCO) + 0.25);
+    const ruta = (t) => {
+      const v = limitar((t - CAE + VIAJE) / VIAJE) ** 1.5;
+      const [a, b, d] = [(1 - v) ** 2, 2 * (1 - v) * v, v * v];
+      return [-orilla * (a + b * 0.42), 1.75 * a + 2.5 * b + cima[1] * d, 0.5 * a + 0.9 * b];
+    };
+    if (tiempo > CAE - VIAJE && tiempo < CAE + 0.35) {
+      const queda = limitar((CAE + 0.35 - tiempo) / 0.35);
+      for (let k = 38; k > 0; k--) {
+        const u = 1 - k / 39;
+        destello(0, 0.1 + 0.12 * u, [mezclar(0.21, 1, u), mezclar(0.92, 0.85, u), mezclar(0.71, 0.5, u)], u ** 1.6 * 0.4 * queda, 0, ruta(tiempo - k * 0.0075));
+      }
+      if (tiempo < CAE) {
+        destello(0, 0.42, [1, 0.8, 0.42], 0.9, 0, ruta(tiempo));
+        destello(1, 0.5, [1, 0.96, 0.82], 1, tiempo * 5, ruta(tiempo));
+      }
+    }
+    const brilla = limitar((tiempo - CAE) / 0.25) * (0.82 + 0.18 * Math.sin(tiempo * 2.3));
+    const golpe = tiempo > CAE ? Math.exp(-(tiempo - CAE) * 2.4) : 0;
+    destello(0, 0.8 + golpe * 2.6, [1, 0.74, 0.32], (0.5 + golpe * 0.75 + fuerza * 0.3) * brilla);
+    destello(1, 0.7 + golpe * 1.5, [1, 0.93, 0.72], (0.85 + golpe) * brilla, tiempo * 0.12);
+    if (golpe > 0.02) destello(2, (1 - golpe) * 4.2 + 0.1, [1, 0.9, 0.6], golpe * 0.7);
   };
 
   const ajustar = () => {
-    const { densidad, ancho, alto: h } = medidas;
-    const d = Math.max(1, densidad * Math.sqrt(calidad));
-    lienzo.width = Math.round(ancho * d);
-    lienzo.height = Math.round(h * d);
-    alto = lienzo.height;
-    aspecto = ancho / h;
+    const { densidad, ancho, alto } = medidas;
+    densa = Math.max(Math.min(1, densidad), densidad * Math.sqrt(calidad));
+    lienzo.width = Math.round(ancho * densa);
+    lienzo.height = Math.round(alto * densa);
     gl.viewport(0, 0, lienzo.width, lienzo.height);
   };
 
   const avanzar = (dt) => {
     tiempo += dt;
+    if (!brillo && tiempo > CAE) {
+      brillo = true;
+      avisar("estrella");
+    }
     sumados += dt;
     if (++cuadros === 50) {
       // Por debajo de 45 cuadros por segundo, menos hojas y menos resolución.
@@ -682,10 +730,6 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
     },
     mirar(x, y) {
       miraMeta = [x, y];
-    },
-    momento(t) {
-      tiempo = t;
-      pintar();
     },
   };
 };
