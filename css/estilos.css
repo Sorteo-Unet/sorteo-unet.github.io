@@ -1320,6 +1320,38 @@ h3 {
   font-weight: 700;
 }
 
+.vivo__sonido {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 18px;
+  padding: 0 22px 0 18px;
+  border: 1px solid rgba(255, 200, 61, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 200, 61, 0.1);
+  color: var(--oro);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s var(--salida);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vivo__sonido svg {
+  width: 22px;
+  height: 22px;
+}
+
+.vivo__sonido[aria-pressed="true"] {
+  border-color: rgba(61, 242, 160, 0.6);
+  background: rgba(61, 242, 160, 0.1);
+  color: var(--verde);
+}
+
+.vivo__sonido:active {
+  transform: scale(0.97);
+}
+
 .vivo__punto {
   width: 9px;
   height: 9px;

@@ -32,6 +32,10 @@ La página cambia sola según la fecha: antes de la apertura muestra cuánto fal
 - `supabase/migrations/`: la base de datos del sorteo (inscritos, administradores y giros de la ruleta).
 - `formulario/enviar-a-supabase.gs`: el script que se pega en el formulario de Google para enviar cada respuesta a la base de datos.
 
+## Cómo ensayar el sorteo
+
+Abre https://sorteo-unet.github.io/?ensayo en cualquier teléfono. A los 10 segundos gira la ruleta y salen tres ganadores inventados, con la misma animación y el mismo sonido del sorteo real. No usa ni cambia la base de datos.
+
 ## Cómo verla antes de publicar
 
 ```
