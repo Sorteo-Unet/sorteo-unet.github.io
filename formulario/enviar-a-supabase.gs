@@ -8,7 +8,6 @@ const CIERRE = '2026-12-24T12:00:00-04:00';
 
 const PREGUNTAS = {
   p_nombre: 'nombre completo',
-  p_correo: 'correo institucional',
   p_carrera: 'carrera',
   p_instagram: 'usuario de instagram',
 };
@@ -25,6 +24,7 @@ function configurar() {
     .filter((titulo) => !titulos.includes(titulo))
     .map((titulo) => 'Falta la pregunta: ' + titulo);
 
+  if (!form.collectsEmail()) errores.push('Activa Recopilar direcciones de correo: Verificado.');
   if (!PropertiesService.getScriptProperties().getProperty('TOKEN_FORMULARIO')) errores.push('Falta la propiedad TOKEN_FORMULARIO.');
   if (errores.length) throw new Error(errores.join('\n'));
 
@@ -66,6 +66,8 @@ function enviar(respuesta, token) {
     p_token: token,
     p_respuesta_id: respuesta.getId(),
     p_enviado_en: respuesta.getTimestamp().toISOString(),
+    // El correo verificado por Google, no el que la persona escribe.
+    p_correo: respuesta.getRespondentEmail(),
   };
   Object.entries(PREGUNTAS).forEach(([campo, titulo]) => {
     datos[campo] = valores[titulo] || null;

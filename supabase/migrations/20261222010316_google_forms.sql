@@ -1,22 +1,24 @@
 -- Los registros llegan desde Google Forms por medio de un script, no desde una sesion web.
 
-drop function public.registrarse(text, text, text, text, integer, text, boolean);
-drop policy "Cada quien ve su registro y los admins ven todos" on public.inscritos;
+-- Las columnas del registro anterior se conservan sin uso; "nombre" guarda el nombre completo.
+revoke execute on function public.registrarse(text, text, text, text, integer, text, boolean)
+from public, anon, authenticated;
 
 alter table public.inscritos
-  drop column user_id,
-  drop column apellido,
-  drop column semestre,
-  drop column cedula,
-  drop column acepto_datos_en,
-  drop constraint inscritos_nombre_check,
-  add constraint inscritos_nombre_check check (char_length(nombre) between 5 and 120),
+  alter column user_id drop not null,
+  alter column apellido drop not null,
+  alter column cedula drop not null,
+  alter column semestre drop not null,
+  alter column acepto_datos_en drop not null,
+  alter column acepto_datos_en drop default,
   add column respuesta_id text not null constraint inscritos_respuesta_unica unique,
   add column enviado_en timestamptz not null;
 
-create policy "Solo los admins ven los inscritos"
-on public.inscritos for select to authenticated
+alter policy "Cada quien ve su registro y los admins ven todos" on public.inscritos
 using ((select public.es_admin()));
+
+alter policy "Cada quien ve su registro y los admins ven todos" on public.inscritos
+rename to "Solo los admins ven los inscritos";
 
 -- Solo se guarda el hash; el token vive en las propiedades del script de Google.
 alter table public.sorteo_config add column token_formulario_hash text;
@@ -28,7 +30,8 @@ create table public.rechazos (
   instagram text,
   motivo text not null,
   enviado_en timestamptz,
-  creado_en timestamptz not null default now()
+  creado_en timestamptz not null default now(),
+  resuelto_en timestamptz
 );
 
 alter table public.rechazos enable row level security;
@@ -80,11 +83,11 @@ begin
         p_respuesta_id,
         p_enviado_en,
         v_correo,
-        regexp_replace(trim(p_nombre), '\s+', ' ', 'g'),
+        left(regexp_replace(trim(p_nombre), '\s+', ' ', 'g'), 60),
         trim(p_carrera),
         lower(ltrim(trim(p_instagram), '@'))
       );
-      delete from public.rechazos where respuesta_id = p_respuesta_id;
+      update public.rechazos set resuelto_en = now() where respuesta_id = p_respuesta_id;
       return jsonb_build_object('ok', true);
     exception
       when unique_violation then
