@@ -7,7 +7,7 @@ const SUPABASE_KEY = 'sb_publishable_00QT0VWv4fAzSy_sgOc__w_boTqvrHE';
 const CIERRE = '2026-12-24T12:00:00-04:00';
 const SORTEO = '2026-12-24T15:00:00-04:00';
 const DIAS_DE_AVISOS = 7;
-const PAGINA = 'https://roberth1012.github.io/sorteo-devin-unet/';
+const PAGINA = 'https://sorteo-unet.github.io/';
 
 const PREGUNTAS = {
   p_nombre: 'nombre completo',
