@@ -8,6 +8,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores y bases. `SORTEO` es lo que editan los organizadores.
 - `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
+- `js/ruleta.js`: consulta a Supabase y gira la ruleta pública cuando un administrador inicia el sorteo.
 - `css/estilos.css`: estilos, pensados primero para teléfono.
 - `admin.html`, `js/admin.js`, `css/admin.css`: panel privado de los administradores. Entra con usuario de Supabase Auth; los permisos los comprueba la base de datos, no la página.
 - `img/`, `fuentes/`: recursos.

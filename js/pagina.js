@@ -253,7 +253,7 @@ import { SORTEO as config } from "../config.js";
     if (nuevo !== estado) aplicar(nuevo);
 
     const paraSorteo = sorteo - instante;
-    falta.hidden = estado === "finalizado";
+    falta.hidden = estado === "finalizado" || document.body.dataset.sorteo === "iniciado";
     if (!falta.hidden) {
       const minutos = Math.floor(paraSorteo / 60000);
       falta.textContent =

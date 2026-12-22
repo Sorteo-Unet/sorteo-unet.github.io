@@ -1150,6 +1150,13 @@ h3 {
   animation: girar 60s linear infinite;
 }
 
+.ruleta__nombre {
+  fill: var(--texto);
+  font-family: var(--cuerpo);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
 .ruleta__led {
   animation: parpadeo 1.2s ease-in-out infinite;
   animation-delay: var(--d, 0s);
@@ -1211,6 +1218,11 @@ h3 {
   color: var(--oro);
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+.incognitas li.revelado {
+  border: 1px solid var(--oro);
+  background: rgba(255, 200, 61, 0.1);
 }
 
 .vivo__falta {
