@@ -1,4 +1,4 @@
-import { probar, programar } from "./sonido.js?v=11";
+import { probar, programar } from "./sonido.js?v=12";
 
 const VUELTA = Math.PI * 2;
 const GAJOS = 24;
@@ -195,7 +195,7 @@ const PLANTILLA = `
 <div class="escena__premio">
   <p class="escena__lema">¡Tenemos ganador!</p>
   <p class="escena__nombre"></p>
-  <p class="escena__vale"><span>1 mes del plan Max de Devin</span><b>0 USD</b></p>
+  <p class="escena__vale"><span>Créditos para una cuenta Max de Devin</span><b>0 USD</b></p>
   <p class="escena__felicidad"></p>
 </div>
 <canvas class="escena__frente"></canvas>

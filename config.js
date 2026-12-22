@@ -35,7 +35,7 @@ export const SORTEO = {
     },
     {
       titulo: "Premio",
-      texto: "Cada ganador recibe un cupón que cubre un mes del plan Max de Devin, con un valor de 200 USD. Se canjea en la cuenta de Devin del ganador hasta el {vencimiento} y no se cambia por dinero."
+      texto: "Cada ganador recibe un cupón de 200 USD en créditos para una cuenta Max de Devin. Se canjea en la cuenta de Devin del ganador hasta el {vencimiento} y no se cambia por dinero."
     },
     {
       titulo: "Verificación y entrega",

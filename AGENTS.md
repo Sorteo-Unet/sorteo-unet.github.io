@@ -4,7 +4,10 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 
 ## Estructura
 
-- `index.html`: estructura y textos fijos.
+- `disenos/inicial/` y `disenos/casino/`: los dos diseños de la página, cada uno completo (`index.html`, `css/`, `js/`, `img/`, `fuentes/`). `inicial` es el oscuro con neón; `casino` es el azul y menta con la ruleta realista.
+- `index.html`: página que se publica. **Se genera, no se edita**: `python disenos/cambiar.py inicial` o `python disenos/cambiar.py casino`. Hay que repetirlo después de editar el `index.html` de un diseño.
+- Las rutas `js/`, `css/`, `img/` y `fuentes/` de la lista que sigue están dentro de cada diseño, salvo las del panel.
+- Solo en `casino`: `css/tema.css` (colores y composición, encima de `estilos.css`), `js/vida.js` (nieve, red neuronal, fuegos y scroll), `js/juego.js` (giro de práctica) e `img/ruleta/` (piezas de la ruleta).
 - `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores y bases. `SORTEO` es lo que editan los organizadores.
 - `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `programado`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
@@ -26,6 +29,8 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 
 ## Reglas
 
+- Si piden «vuelve al diseño inicial» o «vuelve al segundo diseño» (`casino`), ejecuta `disenos/cambiar.py` con ese nombre y sube solo el `index.html` de la raíz.
+- `config.js` es común a los dos diseños: el premio, las fechas y las bases se cambian una sola vez ahí, pero los textos fijos están en el `index.html` de cada uno.
 - Rutas siempre relativas. El sitio vive en la raíz de https://sorteo-unet.github.io/.
 - `js/pagina.js` y `js/efectos.js` se cargan como módulos, en ese orden; la página necesita un servidor HTTP, no se abre con `file://`.
 - El repositorio es público: nada de datos de participantes, contraseñas, cupones ni claves secretas.

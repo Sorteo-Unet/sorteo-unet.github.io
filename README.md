@@ -1,4 +1,4 @@
-# Sorteo de Navidad: 3 planes Max de Devin
+# Sorteo de Navidad: 3 cupones de Devin Max
 
 Página del sorteo para estudiantes de la UNET, organizado por miembros del Centro de Estudiantes de Ingeniería Electrónica.
 
@@ -26,9 +26,20 @@ Las fechas llevan `-04:00` al final porque están en hora de Venezuela. En los t
 
 La página cambia sola según la fecha: antes de la apertura muestra cuánto falta para abrir, antes del cierre muestra la cuenta regresiva y el botón, después anuncia el sorteo, y con `ganadores` lleno muestra a los ganadores.
 
+## Cómo cambiar de diseño
+
+```
+python disenos/cambiar.py inicial
+python disenos/cambiar.py casino
+```
+
+Después se sube el `index.html` de la raíz. Ningún diseño se borra al cambiar. Para verlos sin publicarlos: https://sorteo-unet.github.io/disenos/inicial/ y https://sorteo-unet.github.io/disenos/casino/
+
 ## Qué hay en cada carpeta
 
-- `index.html`, `css/`, `js/`, `img/`, `fuentes/`: la página.
+- `disenos/`: los dos diseños de la página, `inicial` y `casino`.
+- `index.html`: la página publicada; la genera `disenos/cambiar.py`.
+- `admin.html`, `css/`, `js/`: el panel de los administradores.
 - `supabase/migrations/`: la base de datos del sorteo (inscritos, administradores y giros de la ruleta).
 - `formulario/enviar-a-supabase.gs`: el script que se pega en el formulario de Google para enviar cada respuesta a la base de datos.
 
