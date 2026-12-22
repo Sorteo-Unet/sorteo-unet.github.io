@@ -1259,6 +1259,39 @@ h3 {
   font-weight: 700;
 }
 
+.ruleta__nombre.ganador {
+  fill: var(--oro);
+}
+
+.ruleta__cartel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(86%, 300px);
+  padding: 12px 18px;
+  border: 2px solid var(--oro);
+  border-radius: var(--radio-m);
+  background: rgba(5, 7, 15, 0.94);
+  box-shadow: 0 0 34px rgba(255, 200, 61, 0.45);
+  color: var(--oro);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -50%);
+  animation: cartel 0.45s var(--resorte);
+}
+
+@keyframes cartel {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
 .ruleta__led {
   animation: parpadeo 1.2s ease-in-out infinite;
   animation-delay: var(--d, 0s);
@@ -1322,6 +1355,15 @@ h3 {
   color: var(--oro);
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+.incognitas .revelado span {
+  white-space: nowrap;
+}
+
+.incognitas .revelado b {
+  text-align: right;
+  white-space: normal;
 }
 
 .incognitas li.revelado {

@@ -40,6 +40,11 @@ let nombres = [];
 let letreros = [];
 let mensaje = null;
 
+const cartel = document.createElement("p");
+cartel.className = "ruleta__cartel";
+cartel.hidden = true;
+cartel.setAttribute("aria-hidden", "true");
+
 const preparar = () => {
   if (mensaje) return;
   document.body.dataset.sorteo = "iniciado";
@@ -48,6 +53,7 @@ const preparar = () => {
   mensaje.className = "vivo__falta";
   mensaje.setAttribute("role", "status");
   texto.append(mensaje);
+  disco.closest(".vivo__ruleta").append(cartel);
   letreros = Array.from({ length: GAJOS }, (_, i) => {
     const letrero = document.createElementNS("http://www.w3.org/2000/svg", "text");
     letrero.setAttribute("class", "ruleta__nombre");
@@ -66,6 +72,11 @@ const escribir = (puesto, nombre) => {
   celda.classList.toggle("revelado", mostrados.has(puesto));
 };
 
+const abreviar = (nombre) => {
+  const [primero, segundo] = nombre.split(" ");
+  return segundo ? `${primero} ${segundo[0]}.` : primero;
+};
+
 const anguloActual = () => {
   const { a, b } = new DOMMatrix(getComputedStyle(disco).transform);
   return (Math.atan2(b, a) * 180) / Math.PI;
@@ -81,13 +92,16 @@ const rotular = (gajo, ganador) => {
   mezcla[gajo] = ganador;
   letreros.forEach((letrero, i) => {
     const nombre = mezcla[i];
+    letrero.classList.remove("ganador");
     letrero.textContent = nombre.length > 13 ? `${nombre.slice(0, 12)}…` : nombre;
   });
 };
 
 const girarHasta = async (ganador) => {
   const gajo = azar(GAJOS);
-  rotular(gajo, ganador);
+  cartel.hidden = true;
+  // Abreviado como los demás para no delatarlo antes de que pare.
+  rotular(gajo, abreviar(ganador));
   const desde = anguloActual();
   const destino = -(gajo + 0.5) * ANGULO;
   const hasta = destino + 360 * (Math.ceil((desde - destino) / 360) + 6);
@@ -98,6 +112,9 @@ const girarHasta = async (ganador) => {
     easing: "cubic-bezier(0.12, 0.7, 0.1, 1)",
   });
   await Promise.race([giro.finished, esperar(DURACION + 500)]);
+  letreros[gajo].classList.add("ganador");
+  cartel.textContent = ganador;
+  cartel.hidden = false;
 };
 
 const revisar = async () => {
@@ -116,6 +133,7 @@ const revisar = async () => {
   for (let puesto = 1; puesto <= PUESTOS; puesto++) {
     if (mostrados.has(puesto) && !ganadores.some((g) => g.puesto === puesto)) {
       mostrados.delete(puesto);
+      cartel.hidden = true;
       escribir(puesto, "Se sortea de nuevo");
     }
   }
