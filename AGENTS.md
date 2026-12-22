@@ -28,7 +28,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - El repositorio es público: nada de datos de participantes, contraseñas, cupones ni claves secretas.
 - Las fechas se muestran en hora de Venezuela (`America/Caracas`), sin depender del reloj del visitante.
 - Nombres de clases, funciones y textos en español.
-- Al cambiar un archivo de `css/` o `js/`, sube el número de `?v=` en `index.html`: GitHub Pages deja los archivos en caché 10 minutos y sin eso los visitantes mezclan versiones.
+- Al cambiar un archivo de `css/` o `js/`, sube el número de `?v=` en `index.html`: GitHub Pages deja los archivos en caché 10 minutos y sin eso los visitantes mezclan versiones. Si un cambio de `config.js` tiene que verse al instante, sube también el número en el `import` de `js/pagina.js`.
 - Animar solo `transform` y `opacity` en CSS; los efectos de hover van dentro de `@media (hover: hover) and (pointer: fine)`.
 - Las animaciones se muestran en todos los dispositivos. Quien quiera las pausa con el botón del pie: eso guarda `sorteo-animaciones = pausa` en `localStorage` y pone la clase `quieto` en `<html>`. Todo efecto debe detenerse con `quieto`.
 - El contenido debe verse completo aunque `js/efectos.js` no cargue: las entradas de la portada son animaciones CSS y la clase `js` la pone el propio script.

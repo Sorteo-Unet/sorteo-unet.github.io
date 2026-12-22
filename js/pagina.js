@@ -1,4 +1,4 @@
-import { SORTEO as config } from "../config.js";
+import { SORTEO as config } from "../config.js?v=8";
 
 (() => {
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
