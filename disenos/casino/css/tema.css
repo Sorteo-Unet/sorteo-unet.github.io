@@ -568,6 +568,23 @@ h2,
   font-size: 1.5rem;
 }
 
+/* Simbolos de la mesa de encantamientos en las filas sin ganador */
+.vivo__texto {
+  position: relative;
+}
+
+.simbolos {
+  position: absolute;
+  pointer-events: none;
+}
+
+.incognitas .encantada {
+  flex: none;
+  width: 204px;
+  height: 24px;
+  color: transparent;
+}
+
 .practica {
   display: flex;
   flex-wrap: wrap;
@@ -729,8 +746,27 @@ h2,
 }
 
 /* Ruleta de casino */
-.vivo__ruleta svg {
+.vivo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vivo__ruleta {
+  justify-self: center;
   width: min(94vw, 560px);
+}
+
+.vivo__ruleta svg {
+  width: 100%;
+}
+
+@media (min-width: 760px) {
+  .vivo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .vivo__ruleta {
+    width: min(100%, 560px);
+  }
 }
 
 .ruleta__numeros text {

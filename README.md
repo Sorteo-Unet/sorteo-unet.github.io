@@ -68,3 +68,5 @@ El repositorio es público. No se suben la lista de inscritos, correos, contrase
 Las fuentes Orbitron e Inter se distribuyen con la licencia SIL Open Font License; los textos están en la carpeta `fuentes/`.
 
 El logo de Devin (`img/devin-logo.svg`) es el archivo oficial publicado por Cognition en https://devin.ai/brand. Se usa sin modificar, solo para indicar que la página fue hecha por Devin.
+
+Los símbolos de las filas de ganadores son del Alfabeto Galáctico Estándar, creado por Tom Hall para Commander Keen y usado en la mesa de encantamientos de Minecraft. Los dibujos son de [Monocraft](https://github.com/IdreesInc/Monocraft), con licencia SIL Open Font License (`disenos/casino/fuentes/OFL-Monocraft.txt`).

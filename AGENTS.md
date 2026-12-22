@@ -7,7 +7,8 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - `disenos/inicial/` y `disenos/casino/`: los dos diseños de la página, cada uno completo (`index.html`, `css/`, `js/`, `img/`, `fuentes/`). `inicial` es el oscuro con neón; `casino` es el azul y menta con la ruleta realista.
 - `index.html`: página que se publica. **Se genera, no se edita**: `python disenos/cambiar.py inicial` o `python disenos/cambiar.py casino`. Hay que repetirlo después de editar el `index.html` de un diseño.
 - Las rutas `js/`, `css/`, `img/` y `fuentes/` de la lista que sigue están dentro de cada diseño, salvo las del panel.
-- Solo en `casino`: `css/tema.css` (colores y composición, encima de `estilos.css`), `js/vida.js` (nieve, red neuronal, fuegos y scroll), `js/juego.js` (giro de práctica) e `img/ruleta/` (piezas de la ruleta).
+- Solo en `casino`: `css/tema.css` (colores y composición, encima de `estilos.css`), `js/vida.js` (nieve, red neuronal, fuegos y scroll), `js/juego.js` (giro de práctica), `js/simbolos.js` (símbolos de las filas sin ganador) e `img/ruleta/` (piezas de la ruleta).
+- Lienzos a 120 en `casino`: `js/lienzos.js` los reparte, `js/hilo.js` los dibuja en un hilo aparte con el bucle de `js/ritmo.js`, y cada dibujo es un `js/motor-*.js` registrado en `js/motores.js`. Un motor no puede usar `document`: la página le pasa medidas y órdenes con lo que devuelve `montar()`.
 - `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores y bases. `SORTEO` es lo que editan los organizadores.
 - `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `programado`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
@@ -38,6 +39,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - Las fechas se muestran en hora de Venezuela (`America/Caracas`), sin depender del reloj del visitante.
 - Nombres de clases, funciones y textos en español.
 - Al cambiar un archivo de `css/` o `js/`, sube el número de `?v=` en `index.html`: GitHub Pages deja los archivos en caché 10 minutos y sin eso los visitantes mezclan versiones. Si un cambio de `config.js` tiene que verse al instante, sube también el número en el `import` de `js/pagina.js`. Los `import` de `js/ruleta.js` y `js/escena.js` llevan su propio `?v=`.
+- Safari limita a 60 lo que se anima con `requestAnimationFrame`, aunque la pantalla dé 120. Para llegar a 120, anima con CSS o `element.animate()` (solo `transform` y `opacity`) o dibuja en un motor de `js/lienzos.js`.
 - Animar solo `transform` y `opacity` en CSS; los efectos de hover van dentro de `@media (hover: hover) and (pointer: fine)`.
 - Las animaciones se muestran en todos los dispositivos. Quien quiera las pausa con el botón del pie: eso guarda `sorteo-animaciones = pausa` en `localStorage` y pone la clase `quieto` en `<html>`. Todo efecto debe detenerse con `quieto`.
 - El contenido debe verse completo aunque `js/efectos.js` no cargue: las entradas de la portada son animaciones CSS y la clase `js` la pone el propio script.

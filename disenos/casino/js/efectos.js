@@ -91,7 +91,7 @@
     if (aviso) aviso.hidden = false;
   }
 
-  [ajustes, revelar, desplazamiento, descifrar, enigmas, luces, foco, iman, guirnalda, fondo, arbol, cupones, cinta, barra, riel, confeti].forEach(
+  [ajustes, revelar, desplazamiento, descifrar, luces, foco, iman, guirnalda, fondo, arbol, cupones, cinta, barra, riel, confeti].forEach(
     (efecto) => {
       try {
         efecto();
@@ -221,27 +221,6 @@
       },
       null,
       { threshold: 0.6 }
-    );
-  }
-
-  function enigmas() {
-    const celdas = $$("[data-enigma]");
-    if (!celdas.length || reducir) return;
-    const BLOQUES = "▓▒░█";
-    let reloj = 0;
-    const mezclar = () =>
-      celdas.forEach((celda) => {
-        celda.textContent = Array.from({ length: 11 }, () => BLOQUES[(Math.random() * BLOQUES.length) | 0]).join("");
-      });
-    alVer(
-      $(".incognitas"),
-      () => {
-        reloj = reloj || setInterval(mezclar, 110);
-      },
-      () => {
-        clearInterval(reloj);
-        reloj = 0;
-      }
     );
   }
 

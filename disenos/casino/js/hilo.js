@@ -1,0 +1,21 @@
+import { crearRitmo } from "./ritmo.js?v=16";
+import { motores } from "./motores.js?v=16";
+
+const piezas = new Map();
+let ritmo = null;
+
+onmessage = ({ data: { id, motor, lienzo, datos, reloj, pausa, orden, valores } }) => {
+  if (orden === "refresco") return ritmo?.sincronizar(valores[0]);
+  if (motor) {
+    ritmo ??= crearRitmo(reloj);
+    const pieza = { visible: false, pausa, cuadro: null };
+    pieza.motor = motores[motor](lienzo, datos, (cuadro) => (pieza.cuadro = cuadro));
+    piezas.set(id, pieza);
+    return;
+  }
+  const pieza = piezas.get(id);
+  if (orden === "ver") pieza.visible = valores[0];
+  else if (orden === "pausa") pieza.pausa = valores[0];
+  else return pieza.motor[orden]?.(...valores);
+  if (pieza.cuadro) ritmo.poner(pieza.cuadro, pieza.visible && !pieza.pausa);
+};
