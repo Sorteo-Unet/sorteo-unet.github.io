@@ -728,90 +728,6 @@ main,
   justify-items: center;
 }
 
-.arbol {
-  position: relative;
-  width: min(100%, 340px);
-  perspective: 900px;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.arbol__escena {
-  position: relative;
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.5s var(--salida);
-}
-
-.arbol svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.arbol canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.arbol__trazo {
-  fill: none;
-  stroke: var(--verde);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.arbol__trazo--halo {
-  stroke-opacity: 0.2;
-  stroke-width: 12;
-}
-
-.arbol__via {
-  fill: var(--fondo);
-  stroke: var(--verde);
-  stroke-width: 2.5;
-}
-
-.led,
-.led__foco,
-.estrella {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.led__halo {
-  animation: parpadeo var(--ritmo, 2.6s) ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-
-.estrella__rayos {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: girar 14s linear infinite;
-}
-
-.estrella__cuerpo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: latido 2.8s ease-in-out infinite;
-}
-
-.arbol.ola .led__foco {
-  animation: fogonazo 0.7s var(--salida);
-  animation-delay: calc(var(--nivel) * 70ms);
-}
-
-.arbol.ola .estrella__cuerpo {
-  animation: giro-estrella 0.9s var(--salida) 0.42s;
-}
-
 .cinta-marco {
   position: relative;
   z-index: 1;
@@ -1808,28 +1724,6 @@ h3 {
   transform: translate3d(0, calc(var(--fuga, 0) * 70px), 0);
 }
 
-.js .arbol {
-  transform: translate3d(0, calc(var(--sube, 0) * 46px), 0) scale(calc(1 + var(--sube, 0) * 0.12));
-}
-
-.arbol__trazo {
-  stroke-dasharray: 1;
-  animation: dibujar 0.9s var(--vaiven) both;
-  animation-delay: calc(0.45s + var(--t, 0) * 1s);
-}
-
-.arbol__via,
-.arbol__pulsos {
-  animation: aparecer 0.4s ease both;
-  animation-delay: calc(0.45s + var(--t, 0) * 1s);
-}
-
-.led,
-.estrella {
-  animation: encender 0.5s var(--resorte) both;
-  animation-delay: calc(0.45s + var(--t, 0) * 1s);
-}
-
 @keyframes entrar {
   from {
     opacity: 0;
@@ -1847,25 +1741,6 @@ h3 {
   from {
     opacity: 0;
     transform: rotate(-16deg) scale(0.9);
-  }
-}
-
-@keyframes dibujar {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes encender {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
   }
 }
 
@@ -1927,42 +1802,6 @@ h3 {
   }
 }
 
-@keyframes latido {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.12);
-  }
-}
-
-@keyframes fogonazo {
-  0% {
-    transform: scale(1);
-    fill: #fff;
-  }
-  35% {
-    transform: scale(2.1);
-    fill: #fff;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes giro-estrella {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  40% {
-    transform: scale(1.5) rotate(180deg);
-  }
-  100% {
-    transform: scale(1) rotate(360deg);
-  }
-}
-
 @keyframes onda {
   0% {
     opacity: 0.7;
@@ -1989,21 +1828,6 @@ h3 {
   }
   3% {
     transform: rotate(-11deg);
-  }
-}
-
-@keyframes mecer {
-  from {
-    transform: rotateY(-9deg);
-  }
-  to {
-    transform: rotateY(9deg);
-  }
-}
-
-@media (hover: none) {
-  .arbol__escena {
-    animation: mecer 6s ease-in-out infinite alternate;
   }
 }
 
@@ -2088,10 +1912,6 @@ h3 {
 
   .sello {
     margin-left: 0.2rem;
-  }
-
-  .arbol {
-    width: min(100%, 420px);
   }
 
   .pasos {

@@ -327,16 +327,37 @@ h2,
   box-shadow: none;
 }
 
-.arbol__trazo {
-  stroke: #fff;
+/* Arbol 3D: el lienzo sobresale para que la nieve y el brillo no se corten */
+.arbol {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 0.8;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.arbol__trazo--halo {
-  stroke-opacity: 0.12;
+.arbol.agarrado {
+  cursor: grabbing;
 }
 
-.arbol__via {
-  stroke: #fff;
+.arbol canvas,
+.arbol img {
+  position: absolute;
+  top: -9%;
+  left: -14%;
+  width: 128%;
+  height: 118%;
+  pointer-events: none;
+}
+
+/* En una columna, el texto solo se desvanece: si bajara, taparia la estrella */
+@media (max-width: 979px) {
+  .js .portada__texto {
+    transform: none;
+  }
 }
 
 /* Cinta */
@@ -723,8 +744,13 @@ h2,
 }
 
 @media (min-width: 980px) {
+  /* Entra completo en la primera pantalla */
+  .arbol {
+    width: min(100%, max(320px, (100svh - 205px) * 0.8));
+  }
+
   .portada {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
     padding-block: 26px 70px;
   }
 

@@ -1,3 +1,4 @@
-import { simbolos } from "./motor-simbolos.js?v=16";
+import { arbol } from "./motor-arbol.js?v=17";
+import { simbolos } from "./motor-simbolos.js?v=17";
 
-export const motores = { simbolos };
+export const motores = { arbol, simbolos };

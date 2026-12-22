@@ -160,7 +160,6 @@
     if (reducir) return;
     const piezas = $$("[data-scrub]");
     const texto = $(".portada__texto");
-    const arbolito = $("#arbol");
     const abanico = $("#cupones");
     const ultimos = new Map();
     const suavizar = (x) => 1 - (1 - x) ** 3;
@@ -184,7 +183,6 @@
         poner(pieza, "p", suavizar(limitar((alto * 0.98 - arriba(pieza)) / (alto * 0.42), 0, 1)));
       }
       if (texto) poner(texto, "fuga", limitar((alto * 0.38 - arriba(texto) - texto.offsetHeight) / (alto * 0.38), 0, 1));
-      if (arbolito) poner(arbolito, "sube", limitar((alto * 0.3 - arriba(arbolito)) / (alto * 0.9), 0, 1));
       if (abanico) poner(abanico, "abre", suavizar(limitar((alto * 0.95 - arriba(abanico)) / (alto * 0.5), 0, 1)));
     };
     const pedir = () => {
@@ -753,137 +751,16 @@
   }
 
   function arbol() {
-    const contenedor = $("#arbol");
-    if (!contenedor) return;
-    const escena = $(".arbol__escena", contenedor);
-    const lienzo = $("#helice", contenedor);
     const lanzarFuegos = fuegos();
-    const encendido = performance.now() / 1000 + 0.45;
-    let impulso = 0;
-    let estallido = [];
     let toques = 0;
-    let ultimoToque = 0;
-    let aLaVista = false;
-
-    contenedor.addEventListener("click", (evento) => {
-      if (reducir) return;
+    let ultimo = 0;
+    document.addEventListener("arbol:toque", ({ detail: { x, y } }) => {
       const ahora = performance.now();
-      toques = ahora - ultimoToque < 550 ? toques + 1 : 1;
-      ultimoToque = ahora;
-      contenedor.classList.remove("ola");
-      void contenedor.offsetWidth;
-      contenedor.classList.add("ola");
-
+      toques = ahora - ultimo < 550 ? toques + 1 : 1;
+      ultimo = ahora;
+      chispas(x, y, toques % COLORES.length);
       if (toques >= 6 && lanzarFuegos()) toques = 0;
-
-      if (!lienzo) return;
-      impulso = 1;
-      const caja = lienzo.getBoundingClientRect();
-      const cantidad = Math.min(60, 22 + toques * 6);
-      for (let i = 0; i < cantidad; i++) {
-        estallido.push({
-          x: evento.clientX - caja.left,
-          y: evento.clientY - caja.top,
-          vx: azar(-170, 170) * (1 + toques * 0.12),
-          vy: azar(-240, 40) * (1 + toques * 0.12),
-          vida: azar(0.5, 1),
-          tono: (Math.random() * 4) | 0,
-        });
-      }
     });
-
-    if (fino && !reducir) {
-      const zona = $(".portada");
-      zona.addEventListener("pointermove", (evento) => {
-        const caja = contenedor.getBoundingClientRect();
-        const dx = limitar((evento.clientX - caja.left - caja.width / 2) / innerWidth, -0.5, 0.5);
-        const dy = limitar((evento.clientY - caja.top - caja.height / 2) / innerHeight, -0.5, 0.5);
-        escena.style.setProperty("--ry", `${(dx * 26).toFixed(2)}deg`);
-        escena.style.setProperty("--rx", `${(-dy * 16).toFixed(2)}deg`);
-      });
-      zona.addEventListener("pointerleave", () => {
-        escena.style.setProperty("--rx", "0deg");
-        escena.style.setProperty("--ry", "0deg");
-      });
-    }
-
-    if (!lienzo || reducir) return;
-    const ctx = lienzo.getContext("2d");
-    const TONOS = ["#9db4ff", "#35e6b4", "#35e6b4", "#ffffff", "#ffffff", "#ffffff", "#ffffff"];
-    const brillos = TONOS.map((tono) => brillo(tono, 20));
-    const cantidad = fino ? 150 : 96;
-    const particulas = Array.from({ length: cantidad }, (_, i) => ({
-      u: i / cantidad,
-      fase: azar(0, VUELTA),
-      tono: (Math.random() * TONOS.length) | 0,
-      radio: azar(0.8, 1.9),
-    }));
-    let ancho = 0;
-    let alto = 0;
-    let giro = 0;
-
-    const ajustar = () => {
-      const densidad = Math.min(devicePixelRatio || 1, 2);
-      ancho = lienzo.offsetWidth;
-      alto = lienzo.offsetHeight;
-      lienzo.width = Math.round(ancho * densidad);
-      lienzo.height = Math.round(alto * densidad);
-      ctx.setTransform(densidad, 0, 0, densidad, 0, 0);
-    };
-
-    const pintar = (dt, t) => {
-      ctx.clearRect(0, 0, ancho, alto);
-      const escala = ancho / 432;
-      const opacidad = limitar((t - encendido - 1.5) / 1.2, 0, 1);
-      impulso *= 0.965;
-      giro += dt * (0.55 + impulso * 6);
-      ctx.globalCompositeOperation = "lighter";
-      if (opacidad > 0) {
-        for (const p of particulas) {
-          p.u += dt * 0.018;
-          if (p.u > 1) p.u -= 1;
-          const angulo = p.u * 5.5 * VUELTA + giro;
-          const radio = 12 + p.u * 196;
-          const x3 = Math.cos(angulo) * radio;
-          const z3 = Math.sin(angulo) * radio;
-          const perspectiva = 1 / (1 - z3 / 1100);
-          const x = (216 + x3 * perspectiva) * escala;
-          const y = (80 + p.u * 292 + z3 * 0.1) * escala;
-          const frente = z3 > 0;
-          const titilar = 0.55 + 0.45 * Math.sin(t * 3 + p.fase);
-          const lado = p.radio * (frente ? 5.4 : 3.2) * escala * perspectiva * (1 + impulso * 0.7);
-          ctx.globalAlpha = opacidad * titilar * (frente ? 0.95 : 0.3);
-          ctx.drawImage(brillos[p.tono], x - lado, y - lado, lado * 2, lado * 2);
-        }
-      }
-      estallido = estallido.filter((chispa) => (chispa.vida -= dt * 1.4) > 0);
-      for (const chispa of estallido) {
-        chispa.vy += 520 * dt;
-        chispa.x += chispa.vx * dt;
-        chispa.y += chispa.vy * dt;
-        ctx.globalAlpha = chispa.vida;
-        ctx.drawImage(brillos[chispa.tono], chispa.x - 8, chispa.y - 8, 16, 16);
-      }
-      ctx.globalCompositeOperation = "source-over";
-      ctx.globalAlpha = 1;
-    };
-
-    alVer(
-      contenedor,
-      () => {
-        aLaVista = true;
-        ajustar();
-        activar(pintar);
-      },
-      () => {
-        aLaVista = false;
-        desactivar(pintar);
-      }
-    );
-    alDesplazar.push((y, delta) => {
-      if (aLaVista) impulso = Math.min(1, impulso + Math.abs(delta) * 0.003);
-    });
-    addEventListener("resize", ajustar);
   }
 
   function cupones() {

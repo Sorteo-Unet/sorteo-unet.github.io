@@ -1,4 +1,4 @@
-import { crearRitmo, medirRefresco } from "./ritmo.js?v=16";
+import { crearRitmo, medirRefresco } from "./ritmo.js?v=17";
 
 // Reparte los lienzos animados: cada uno se dibuja en un hilo aparte (hilo.js) y, si el navegador no puede, en la página.
 const SAFARI = "GestureEvent" in window;
@@ -9,7 +9,7 @@ let ritmo = null;
 let pausa = false;
 
 const enLaPagina = async (pieza) => {
-  const { motores } = await import("./motores.js?v=16");
+  const { motores } = await import("./motores.js?v=17");
   if (pieza.transferido) {
     const copia = pieza.lienzo.cloneNode();
     pieza.lienzo.replaceWith(copia);
@@ -18,7 +18,13 @@ const enLaPagina = async (pieza) => {
   let cuadro = null;
   let visible = false;
   ritmo ??= crearRitmo();
-  const motor = motores[pieza.motor](pieza.lienzo, pieza.datos, (pintar) => (cuadro = pintar));
+  let motor;
+  try {
+    motor = motores[pieza.motor](pieza.lienzo, pieza.datos, (pintar) => (cuadro = pintar));
+  } catch (error) {
+    pieza.enviar = null;
+    return pieza.alFallar?.(error);
+  }
   pieza.enviar = (orden, ...valores) => {
     if (orden === "ver") visible = valores[0];
     else if (orden !== "pausa") return motor[orden]?.(...valores);
@@ -28,7 +34,8 @@ const enLaPagina = async (pieza) => {
 };
 
 const abrirHilo = () => {
-  hilo = new Worker(new URL("./hilo.js?v=16", import.meta.url), { type: "module" });
+  hilo = new Worker(new URL("./hilo.js?v=17", import.meta.url), { type: "module" });
+  hilo.onmessage = ({ data: { falla } }) => enLaPagina(piezas[falla]);
   hilo.onerror = () => {
     if (!aparte) return;
     aparte = false;
@@ -41,10 +48,10 @@ const abrirHilo = () => {
   setInterval(sincronizar, 1500);
 };
 
-// Devuelve la función para darle órdenes al motor. "medir" y "ver" se recuerdan por si hay que empezar de nuevo.
-export const montar = (motor, lienzo, datos = {}) => {
+// Devuelve la función para darle órdenes al motor. "medir", "ver" y "telas" se recuerdan por si hay que empezar de nuevo.
+export const montar = (motor, lienzo, datos = {}, alFallar = null) => {
   const id = piezas.length;
-  const pieza = { motor, lienzo, datos, transferido: false, enviar: null, estado: new Map() };
+  const pieza = { motor, lienzo, datos, alFallar, transferido: false, enviar: null, estado: new Map() };
   piezas.push(pieza);
   if (aparte) {
     if (!hilo) abrirHilo();
@@ -54,7 +61,7 @@ export const montar = (motor, lienzo, datos = {}) => {
     hilo.postMessage({ id, motor, lienzo: fuera, datos, reloj: SAFARI, pausa }, [fuera]);
   } else enLaPagina(pieza);
   return (orden, ...valores) => {
-    if (orden === "medir" || orden === "ver") pieza.estado.set(orden, valores);
+    if (["medir", "ver", "telas"].includes(orden)) pieza.estado.set(orden, valores);
     pieza.enviar?.(orden, ...valores);
   };
 };
