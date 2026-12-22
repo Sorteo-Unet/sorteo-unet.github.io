@@ -520,7 +520,6 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
   let tiempo = quieto ? 60 : 0;
   let giro = 0.5;
   let vel = 0.42;
-  let arrastra = false;
   let mira = [0, 0];
   let miraMeta = [0, 0];
   let ola = 9;
@@ -645,11 +644,8 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
       cuadros = sumados = 0;
     }
     empuje *= Math.exp(-dt * 2.4);
-    if (!arrastra) {
-      const meta = 0.42 + empuje;
-      vel += (meta - vel) * (1 - Math.exp(-dt * (Math.abs(vel) > 1.2 ? 1.5 : 2.4)));
-      giro += vel * dt;
-    }
+    vel += (0.42 + empuje - vel) * (1 - Math.exp(-dt * 2.4));
+    giro += vel * dt;
     const k = 1 - Math.exp(-dt * 7);
     mira = mira.map((x, i) => x + (miraMeta[i] - x) * k);
     if (ola < 3) ola += dt * 1.25;
@@ -678,13 +674,6 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
       ola = -0.18;
       fuerza = 1;
       empuje += 2.6;
-    },
-    agarrar(si) {
-      arrastra = si;
-    },
-    girar(delta, velocidad) {
-      giro += delta;
-      vel = velocidad;
     },
     impulsar(v) {
       empuje = limitar(empuje + v, -5, 5);

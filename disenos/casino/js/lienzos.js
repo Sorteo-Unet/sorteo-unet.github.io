@@ -1,4 +1,4 @@
-import { crearRitmo, medirRefresco } from "./ritmo.js?v=17";
+import { crearRitmo, medirRefresco } from "./ritmo.js?v=18";
 
 // Reparte los lienzos animados: cada uno se dibuja en un hilo aparte (hilo.js) y, si el navegador no puede, en la página.
 const SAFARI = "GestureEvent" in window;
@@ -9,7 +9,7 @@ let ritmo = null;
 let pausa = false;
 
 const enLaPagina = async (pieza) => {
-  const { motores } = await import("./motores.js?v=17");
+  const { motores } = await import("./motores.js?v=18");
   if (pieza.transferido) {
     const copia = pieza.lienzo.cloneNode();
     pieza.lienzo.replaceWith(copia);
@@ -34,7 +34,7 @@ const enLaPagina = async (pieza) => {
 };
 
 const abrirHilo = () => {
-  hilo = new Worker(new URL("./hilo.js?v=17", import.meta.url), { type: "module" });
+  hilo = new Worker(new URL("./hilo.js?v=18", import.meta.url), { type: "module" });
   hilo.onmessage = ({ data: { falla } }) => enLaPagina(piezas[falla]);
   hilo.onerror = () => {
     if (!aparte) return;

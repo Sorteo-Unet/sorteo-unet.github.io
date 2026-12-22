@@ -332,15 +332,11 @@ h2,
   position: relative;
   width: min(100%, 440px);
   aspect-ratio: 0.8;
-  cursor: grab;
-  touch-action: pan-y;
+  cursor: pointer;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.arbol.agarrado {
-  cursor: grabbing;
 }
 
 .arbol canvas,

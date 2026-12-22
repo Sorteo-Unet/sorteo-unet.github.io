@@ -1,6 +1,6 @@
-import { montar } from "./lienzos.js?v=17";
+import { montar } from "./lienzos.js?v=18";
 
-// Árbol de la portada: prepara el lienzo, la placa y el chip, y le pasa los gestos al motor.
+// Árbol de la portada: prepara el lienzo, la placa y el chip, y le avisa al motor de los toques y del scroll.
 const caja = document.querySelector("#arbol");
 if (caja) plantar(caja);
 
@@ -115,39 +115,21 @@ function plantar(caja) {
   if (quieto) return;
   new IntersectionObserver(([{ isIntersecting }]) => pedir("ver", isIntersecting)).observe(lienzo);
 
-  let toque = null;
-  caja.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary) return;
-    toque = { x: e.clientX, y: e.clientY, ultimo: e.clientX, t: e.timeStamp, tv: e.timeStamp, v: 0, mueve: false };
-  });
-  caja.addEventListener("pointermove", (e) => {
-    if (!toque) return;
-    if (!toque.mueve) {
-      if (Math.abs(e.clientX - toque.x) < 7) return;
-      toque.mueve = true;
-      toque.ultimo = e.clientX;
-      caja.setPointerCapture(e.pointerId);
-      caja.classList.add("agarrado");
-      pedir("agarrar", true);
-    }
-    const delta = ((e.clientX - toque.ultimo) / caja.offsetWidth) * 3.4;
-    const dt = Math.max(4, e.timeStamp - toque.tv) / 1000;
-    toque.v = toque.v * 0.6 + (delta / dt) * 0.4;
-    [toque.ultimo, toque.tv] = [e.clientX, e.timeStamp];
-    pedir("girar", delta, Math.max(-14, Math.min(14, toque.v)));
-  });
-  const soltar = (e) => {
-    if (!toque) return;
-    if (toque.mueve) pedir("agarrar", false);
-    else if (e.type === "pointerup" && e.timeStamp - toque.t < 450) {
-      pedir("tocar");
-      document.dispatchEvent(new CustomEvent("arbol:toque", { detail: { x: e.clientX, y: e.clientY } }));
-    }
-    toque = null;
-    caja.classList.remove("agarrado");
+  // Un toque: ola de luz en el árbol y la animación de «¡Feliz Navidad!» (la lanza efectos.js).
+  const celebrar = (x, y) => {
+    pedir("tocar");
+    document.dispatchEvent(new CustomEvent("arbol:toque", { detail: { x, y } }));
   };
-  caja.addEventListener("pointerup", soltar);
-  caja.addEventListener("pointercancel", soltar);
+  caja.setAttribute("role", "button");
+  caja.setAttribute("aria-label", "Árbol de Navidad: tócalo para ver la animación de Feliz Navidad");
+  caja.tabIndex = 0;
+  caja.addEventListener("click", (e) => celebrar(e.clientX, e.clientY));
+  caja.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const { left, top, width, height } = caja.getBoundingClientRect();
+    celebrar(left + width / 2, top + height / 2);
+  });
 
   let y = scrollY;
   addEventListener("scroll", () => {
@@ -157,7 +139,7 @@ function plantar(caja) {
   }, { passive: true });
   if (fino) {
     document.querySelector(".portada").addEventListener("pointermove", (e) => {
-      if (!toque) pedir("mirar", (e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
+      pedir("mirar", (e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2);
     }, { passive: true });
   }
 }

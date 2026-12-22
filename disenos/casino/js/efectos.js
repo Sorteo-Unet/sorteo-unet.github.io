@@ -752,14 +752,9 @@
 
   function arbol() {
     const lanzarFuegos = fuegos();
-    let toques = 0;
-    let ultimo = 0;
     document.addEventListener("arbol:toque", ({ detail: { x, y } }) => {
-      const ahora = performance.now();
-      toques = ahora - ultimo < 550 ? toques + 1 : 1;
-      ultimo = ahora;
-      chispas(x, y, toques % COLORES.length);
-      if (toques >= 6 && lanzarFuegos()) toques = 0;
+      chispas(x, y, 1);
+      lanzarFuegos();
     });
   }
 
