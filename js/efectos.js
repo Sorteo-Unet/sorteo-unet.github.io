@@ -1,14 +1,25 @@
 (() => {
-  window.__efectos = true;
   const raiz = document.documentElement;
   const $ = (selector, base = document) => base.querySelector(selector);
   const $$ = (selector, base = document) => [...base.querySelectorAll(selector)];
-  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CLAVE = "sorteo-animaciones";
+  const guardado = (() => {
+    try {
+      return localStorage.getItem(CLAVE);
+    } catch {
+      return null;
+    }
+  })();
+  const reducir = guardado === "pausa";
+  const sistemaPideCalma = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const azar = (min, max) => min + Math.random() * (max - min);
   const limitar = (valor, min, max) => Math.min(max, Math.max(min, valor));
   const COLORES = ["#ff4d5e", "#ffc83d", "#3df2a0", "#5cc8ff"];
   const VUELTA = Math.PI * 2;
+
+  raiz.classList.add("js");
+  raiz.classList.toggle("quieto", reducir);
 
   const tareas = new Set();
   let cuadro = 0;
@@ -80,7 +91,7 @@
     if (aviso) aviso.hidden = false;
   }
 
-  [letras, revelar, descifrar, enigmas, luces, foco, iman, guirnalda, fondo, arbol, cupones, cinta, barra, progreso, confeti, entrada].forEach(
+  [ajustes, revelar, desplazamiento, descifrar, enigmas, luces, foco, iman, guirnalda, fondo, arbol, cupones, cinta, barra, riel, confeti].forEach(
     (efecto) => {
       try {
         efecto();
@@ -90,31 +101,45 @@
     }
   );
 
-  function letras() {
-    let indice = 0;
-    $$("[data-letras]").forEach((palabra) => {
-      const texto = palabra.textContent;
-      palabra.textContent = "";
-      for (const caracter of texto) {
-        const letra = document.createElement("span");
-        letra.className = "letra";
-        letra.style.setProperty("--i", indice++);
-        letra.textContent = caracter;
-        palabra.append(letra);
+  function ajustes() {
+    const cambiar = (valor) => {
+      try {
+        localStorage.setItem(CLAVE, valor);
+        location.reload();
+      } catch {
+        if (valor !== "pausa") return;
+        raiz.classList.add("quieto");
+        tareas.clear();
       }
-    });
-  }
-
-  function entrada() {
-    const listo = () => {
-      document.body.classList.add("listo");
-      document.dispatchEvent(new Event("sorteo:listo"));
     };
-    if (reducir) return listo();
-    const fuentes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.race([fuentes, new Promise((resolver) => setTimeout(resolver, 900))]).then(() =>
-      requestAnimationFrame(() => requestAnimationFrame(listo))
-    );
+    const boton = $("#alternar-animaciones");
+    if (boton) {
+      boton.hidden = false;
+      boton.textContent = reducir ? "Activar animaciones" : "Pausar animaciones";
+      boton.addEventListener("click", () => cambiar(reducir ? "activas" : "pausa"));
+    }
+    if (!sistemaPideCalma || guardado) return;
+    const nota = document.createElement("div");
+    const texto = document.createElement("span");
+    const pausar = document.createElement("button");
+    const dejar = document.createElement("button");
+    nota.className = "aviso-movimiento";
+    nota.setAttribute("role", "status");
+    texto.textContent = "Esta página tiene animaciones.";
+    pausar.type = dejar.type = "button";
+    pausar.textContent = "Pausar";
+    dejar.textContent = "Dejarlas";
+    pausar.addEventListener("click", () => cambiar("pausa"));
+    dejar.addEventListener("click", () => {
+      try {
+        localStorage.setItem(CLAVE, "activas");
+      } catch {}
+      nota.classList.remove("visible");
+    });
+    nota.append(texto, pausar, dejar);
+    document.body.append(nota);
+    setTimeout(() => nota.classList.add("visible"), 600);
+    setTimeout(() => nota.classList.remove("visible"), 14000);
   }
 
   function revelar() {
@@ -129,6 +154,49 @@
       null,
       { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
+  }
+
+  function desplazamiento() {
+    if (reducir) return;
+    const piezas = $$("[data-scrub]");
+    const texto = $(".portada__texto");
+    const arbolito = $("#arbol");
+    const abanico = $("#cupones");
+    const ruleta = $(".vivo__ruleta");
+    const ultimos = new Map();
+    const suavizar = (x) => 1 - (1 - x) ** 3;
+    const arriba = (elemento) => {
+      let y = 0;
+      for (let nodo = elemento; nodo; nodo = nodo.offsetParent) y += nodo.offsetTop;
+      return y - scrollY;
+    };
+    const poner = (elemento, nombre, valor) => {
+      const dato = valor.toFixed(3);
+      const clave = ultimos.get(elemento) || ultimos.set(elemento, {}).get(elemento);
+      if (clave[nombre] === dato) return;
+      clave[nombre] = dato;
+      elemento.style.setProperty(`--${nombre}`, dato);
+    };
+    let pendiente = false;
+    const medir = () => {
+      pendiente = false;
+      const alto = innerHeight;
+      for (const pieza of piezas) {
+        poner(pieza, "p", suavizar(limitar((alto * 0.98 - arriba(pieza)) / (alto * 0.42), 0, 1)));
+      }
+      if (texto) poner(texto, "salida", limitar((alto * 0.38 - arriba(texto) - texto.offsetHeight) / (alto * 0.38), 0, 1));
+      if (arbolito) poner(arbolito, "sube", limitar((alto * 0.3 - arriba(arbolito)) / (alto * 0.9), 0, 1));
+      if (abanico) poner(abanico, "abre", suavizar(limitar((alto * 0.95 - arriba(abanico)) / (alto * 0.5), 0, 1)));
+      if (ruleta) poner(ruleta, "vuelta", limitar((alto - arriba(ruleta)) / alto, -0.5, 2.5) * 0.45);
+    };
+    const pedir = () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(medir);
+    };
+    alDesplazar.push(pedir);
+    addEventListener("resize", pedir);
+    medir();
   }
 
   function descifrar() {
@@ -147,21 +215,15 @@
       };
       requestAnimationFrame(paso);
     };
-    $$("[data-descifrar]").forEach((elemento) => {
-      if (elemento.closest(".portada")) {
-        document.addEventListener("sorteo:listo", () => correr(elemento), { once: true });
-        return;
-      }
-      alVer(
-        elemento,
-        (objetivo, observador) => {
-          correr(objetivo);
-          observador.unobserve(objetivo);
-        },
-        null,
-        { threshold: 0.6 }
-      );
-    });
+    alVer(
+      $$("[data-descifrar]"),
+      (objetivo, observador) => {
+        correr(objetivo);
+        observador.unobserve(objetivo);
+      },
+      null,
+      { threshold: 0.6 }
+    );
   }
 
   function enigmas() {
@@ -247,7 +309,7 @@
     };
     let focos = [];
     let ancho = 0;
-    let encendida = false;
+    let estrenada = false;
 
     const oscilar = (dt) => {
       let energia = 0;
@@ -272,6 +334,7 @@
       const nuevo = raiz.clientWidth;
       if (nuevo === ancho) return;
       ancho = nuevo;
+      const apagada = !estrenada && !reducir;
       const tramos = Math.max(2, Math.round(ancho / 210));
       const paso = (ancho + 40) / tramos;
       const defs = nodo("defs");
@@ -299,7 +362,7 @@
           const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t ** 2 * y2;
           const n = focos.length;
           const color = n % COLORES.length;
-          const grupo = nodo("g", { class: encendida ? "bombillo" : "bombillo apagado" });
+          const grupo = nodo("g", { class: apagada ? "bombillo apagado" : "bombillo" });
           const luz = nodo("g", { class: "bombillo__luz" });
           grupo.style.setProperty("--n", n);
           grupo.style.setProperty("--par", n % 2);
@@ -315,6 +378,8 @@
       }
       svg.setAttribute("viewBox", `0 0 ${ancho} 72`);
       svg.replaceChildren(defs, nodo("path", { class: "guirnalda__cable", d: trazo }), ...piezas);
+      if (apagada) focos.forEach((foco, i) => setTimeout(() => foco.grupo.classList.remove("apagado"), 250 + i * 55));
+      estrenada = true;
       if (!reducir) activar(oscilar);
     };
 
@@ -341,14 +406,6 @@
       if (!reducir) activar(oscilar);
       chispas(evento.clientX, evento.clientY, foco.color);
     });
-    document.addEventListener(
-      "sorteo:listo",
-      () => {
-        encendida = true;
-        focos.forEach((foco, i) => setTimeout(() => foco.grupo.classList.remove("apagado"), reducir ? 0 : 200 + i * 55));
-      },
-      { once: true }
-    );
     if (!reducir) {
       const MODOS = ["", "ola", "alterno"];
       let modo = 0;
@@ -367,6 +424,7 @@
     const ctx = lienzo.getContext("2d");
     const brillos = COLORES.map((color) => brillo(color, 24));
     const bruma = brillo("#ffffff", 32);
+    const MARGEN = 320;
     const CAPAS = [
       { por: 26000, tope: 46, radio: [0.6, 1.4], caida: [10, 24], alfa: [0.25, 0.5], paralaje: 0.04 },
       { por: 52000, tope: 24, radio: [1.4, 2.4], caida: [24, 44], alfa: [0.3, 0.6], paralaje: 0.1 },
@@ -398,11 +456,12 @@
 
     const trazar = () => {
       const paso = 36;
-      const cantidad = Math.round(limitar((ancho * alto) / 70000, 7, 22));
+      const extension = alto + MARGEN;
+      const cantidad = Math.round(limitar((ancho * extension) / 70000, 8, 26));
       pistas = [];
       for (let n = 0; n < cantidad; n++) {
         let x = Math.round(azar(0, ancho) / paso) * paso;
-        let y = Math.round(azar(0, alto) / paso) * paso;
+        let y = Math.round(azar(0, extension) / paso) * paso;
         let direccion = ((Math.random() * 4) | 0) * 2;
         const puntos = [[x, y]];
         const tramos = 3 + ((Math.random() * 4) | 0);
@@ -423,7 +482,7 @@
       }
       capa = document.createElement("canvas");
       capa.width = Math.round(ancho * densidad);
-      capa.height = Math.round(alto * densidad);
+      capa.height = Math.round(extension * densidad);
       const pincel = capa.getContext("2d");
       pincel.scale(densidad, densidad);
       pincel.lineWidth = 2;
@@ -451,7 +510,7 @@
       return [puntos[i - 1][0] + (puntos[i][0] - puntos[i - 1][0]) * f, puntos[i - 1][1] + (puntos[i][1] - puntos[i - 1][1]) * f];
     };
 
-    const pintar = (dt, t) => {
+    const pintar = (dt) => {
       if (muestras < 90) {
         acumulado += dt;
         if (++muestras === 90 && acumulado / 90 > 0.024) {
@@ -459,9 +518,12 @@
           copos = copos.filter((_, i) => i % 2 === 0);
         }
       }
+      const corrimiento = Math.min(MARGEN, scrollY * 0.07);
       ctx.clearRect(0, 0, ancho, alto);
-      if (capa) ctx.drawImage(capa, 0, 0, ancho, alto);
+      if (capa) ctx.drawImage(capa, 0, -corrimiento, ancho, alto + MARGEN);
 
+      ctx.save();
+      ctx.translate(0, -corrimiento);
       ctx.globalCompositeOperation = "lighter";
       for (const pista of pistas) {
         if (pista.espera > 0) {
@@ -501,6 +563,9 @@
         ctx.arc(destello.x, destello.y, 5 + (1 - destello.vida) * 18, 0, VUELTA);
         ctx.stroke();
       }
+      ctx.restore();
+
+      ctx.globalCompositeOperation = "lighter";
       vivas = vivas.filter((chispa) => (chispa.vida -= dt * 1.5) > 0);
       for (const chispa of vivas) {
         chispa.vy += 520 * dt;
@@ -550,7 +615,7 @@
               Array.from({ length: Math.min(nivel.tope, Math.round((ancho * alto) / nivel.por)) }, () => copo(nivel, false))
             );
       }
-      if (reducir) ctx.drawImage(capa, 0, 0, ancho, alto);
+      if (reducir) ctx.drawImage(capa, 0, 0, ancho, alto + MARGEN);
     };
 
     chispas = (x, y, color) => {
@@ -566,41 +631,197 @@
     if (!reducir) activar(pintar);
   }
 
+  function fuegos() {
+    const PALETAS = [
+      ["#ff4d5e", "#ffb3ba"],
+      ["#ffc83d", "#fff0c2"],
+      ["#3df2a0", "#b8ffe0"],
+      ["#5cc8ff", "#d6f1ff"],
+      ["#b98cff", "#ffffff"],
+      ["#ff8a3d", "#ffe3a3"],
+    ];
+    const GRAVEDAD = 900;
+    let activo = false;
+
+    return () => {
+      if (activo || reducir) return false;
+      activo = true;
+      const ancho = innerWidth;
+      const alto = innerHeight;
+      const densidad = Math.min(devicePixelRatio || 1, fino ? 2 : 1.5);
+      const velo = document.createElement("div");
+      const saludo = document.createElement("div");
+      const lienzo = document.createElement("canvas");
+      velo.className = "fuegos-velo";
+      saludo.className = "fuegos-saludo";
+      saludo.textContent = "¡Feliz Navidad!";
+      Object.assign(lienzo.style, { position: "fixed", inset: "0", width: "100%", height: "100%", zIndex: "26", pointerEvents: "none" });
+      lienzo.width = Math.round(ancho * densidad);
+      lienzo.height = Math.round(alto * densidad);
+      document.body.append(velo, lienzo, saludo);
+      requestAnimationFrame(() => velo.classList.add("visible"));
+      const ctx = lienzo.getContext("2d");
+      ctx.scale(densidad, densidad);
+
+      const total = fino ? 18 : 13;
+      const porEstallido = fino ? 110 : 72;
+      const destello = brillo("#ffffff", 48);
+      let cohetes = [];
+      let particulas = [];
+      let fogonazos = [];
+      let lanzados = 0;
+      let reloj = 0;
+      let proximo = 0.15;
+      let saludado = false;
+
+      const lanzar = () => {
+        const meta = azar(alto * 0.14, alto * 0.5);
+        cohetes.push({
+          x: azar(ancho * 0.12, ancho * 0.88),
+          y: alto + 8,
+          vx: azar(-45, 45),
+          vy: -Math.sqrt(2 * GRAVEDAD * (alto - meta)),
+          paleta: PALETAS[(Math.random() * PALETAS.length) | 0],
+          tipo: (Math.random() * 3) | 0,
+        });
+        lanzados++;
+      };
+      const estallar = (cohete) => {
+        const giro = azar(0, VUELTA);
+        for (let i = 0; i < porEstallido; i++) {
+          const angulo = giro + (i / porEstallido) * VUELTA + azar(-0.05, 0.05);
+          const fuerza = cohete.tipo === 1 ? azar(215, 245) : azar(40, 270);
+          particulas.push({
+            x: cohete.x,
+            y: cohete.y,
+            vx: Math.cos(angulo) * fuerza,
+            vy: Math.sin(angulo) * fuerza,
+            vida: 1,
+            ritmo: azar(0.5, 0.9),
+            color: cohete.paleta[i % 2],
+            titila: cohete.tipo === 2,
+          });
+        }
+        fogonazos.push({ x: cohete.x, y: cohete.y, vida: 1 });
+      };
+
+      const paso = (dt) => {
+        reloj += dt;
+        if (lanzados < total && reloj >= proximo) {
+          lanzar();
+          if (lanzados < total && Math.random() < 0.35) lanzar();
+          proximo = reloj + azar(0.22, 0.55);
+        }
+        if (!saludado && reloj > 1.1) {
+          saludado = true;
+          saludo.classList.add("visible");
+          setTimeout(() => saludo.classList.remove("visible"), 3600);
+        }
+
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+        ctx.fillRect(0, 0, ancho, alto);
+        ctx.globalCompositeOperation = "lighter";
+
+        cohetes = cohetes.filter((cohete) => {
+          cohete.vy += GRAVEDAD * dt;
+          cohete.x += cohete.vx * dt;
+          cohete.y += cohete.vy * dt;
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#fff6d6";
+          ctx.beginPath();
+          ctx.arc(cohete.x, cohete.y, 2.4, 0, VUELTA);
+          ctx.fill();
+          if (cohete.vy < -60) return true;
+          estallar(cohete);
+          return false;
+        });
+
+        fogonazos = fogonazos.filter((fogonazo) => (fogonazo.vida -= dt * 3.2) > 0);
+        for (const fogonazo of fogonazos) {
+          const lado = 150 * (1.4 - fogonazo.vida);
+          ctx.globalAlpha = fogonazo.vida * 0.55;
+          ctx.drawImage(destello, fogonazo.x - lado, fogonazo.y - lado, lado * 2, lado * 2);
+        }
+
+        const freno = 1 - 1.5 * dt;
+        particulas = particulas.filter((particula) => (particula.vida -= dt * particula.ritmo) > 0);
+        for (const particula of particulas) {
+          particula.vx *= freno;
+          particula.vy = particula.vy * freno + 190 * dt;
+          particula.x += particula.vx * dt;
+          particula.y += particula.vy * dt;
+          const lado = 1.3 + particula.vida * 1.7;
+          let alfa = particula.vida < 0.35 ? particula.vida / 0.35 : 1;
+          if (particula.titila && Math.random() < 0.4) alfa *= 0.25;
+          ctx.globalAlpha = alfa;
+          ctx.fillStyle = particula.color;
+          ctx.fillRect(particula.x - lado / 2, particula.y - lado / 2, lado, lado);
+        }
+
+        if (lanzados < total || cohetes.length || particulas.length) return;
+        desactivar(paso);
+        velo.classList.remove("visible");
+        setTimeout(() => {
+          velo.remove();
+          lienzo.remove();
+          saludo.remove();
+          activo = false;
+        }, 700);
+      };
+      activar(paso);
+      return true;
+    };
+  }
+
   function arbol() {
     const contenedor = $("#arbol");
     if (!contenedor) return;
     const escena = $(".arbol__escena", contenedor);
     const lienzo = $("#helice", contenedor);
-    let encendido = 0;
+    const pista = $(".arbol__pista");
+    const lanzarFuegos = fuegos();
+    const encendido = performance.now() / 1000 + 0.45;
     let impulso = 0;
     let estallido = [];
-
-    document.addEventListener(
-      "sorteo:listo",
-      () =>
-        setTimeout(
-          () => {
-            contenedor.classList.add("encendido");
-            encendido = performance.now() / 1000;
-          },
-          reducir ? 0 : 250
-        ),
-      { once: true }
-    );
+    let toques = 0;
+    let ultimoToque = 0;
+    let relojPista = 0;
+    let aLaVista = false;
 
     contenedor.addEventListener("click", (evento) => {
+      if (reducir) return;
+      const ahora = performance.now();
+      toques = ahora - ultimoToque < 550 ? toques + 1 : 1;
+      ultimoToque = ahora;
       contenedor.classList.remove("ola");
       void contenedor.offsetWidth;
       contenedor.classList.add("ola");
-      if (reducir || !lienzo) return;
+
+      const disparo = toques >= 6 && lanzarFuegos();
+      if (disparo) toques = 0;
+      if (pista) {
+        clearTimeout(relojPista);
+        if (disparo) pista.textContent = "¡Fuegos artificiales!";
+        else if (toques >= 2) pista.textContent = `Más rápido ×${toques}`;
+        pista.classList.toggle("combo", disparo || toques >= 2);
+        relojPista = setTimeout(() => {
+          pista.textContent = "Tócalo rápido muchas veces";
+          pista.classList.remove("combo");
+        }, 2600);
+      }
+
+      if (!lienzo) return;
       impulso = 1;
       const caja = lienzo.getBoundingClientRect();
-      for (let i = 0; i < 28; i++) {
+      const cantidad = Math.min(60, 22 + toques * 6);
+      for (let i = 0; i < cantidad; i++) {
         estallido.push({
           x: evento.clientX - caja.left,
           y: evento.clientY - caja.top,
-          vx: azar(-170, 170),
-          vy: azar(-240, 40),
+          vx: azar(-170, 170) * (1 + toques * 0.12),
+          vy: azar(-240, 40) * (1 + toques * 0.12),
           vida: azar(0.5, 1),
           tono: (Math.random() * 4) | 0,
         });
@@ -638,10 +859,9 @@
     let giro = 0;
 
     const ajustar = () => {
-      const caja = lienzo.getBoundingClientRect();
       const densidad = Math.min(devicePixelRatio || 1, 2);
-      ancho = caja.width;
-      alto = caja.height;
+      ancho = lienzo.offsetWidth;
+      alto = lienzo.offsetHeight;
       lienzo.width = Math.round(ancho * densidad);
       lienzo.height = Math.round(alto * densidad);
       ctx.setTransform(densidad, 0, 0, densidad, 0, 0);
@@ -650,7 +870,7 @@
     const pintar = (dt, t) => {
       ctx.clearRect(0, 0, ancho, alto);
       const escala = ancho / 432;
-      const opacidad = encendido ? limitar((t - encendido - 1.5) / 1.2, 0, 1) : 0;
+      const opacidad = limitar((t - encendido - 1.5) / 1.2, 0, 1);
       impulso *= 0.965;
       giro += dt * (0.55 + impulso * 6);
       ctx.globalCompositeOperation = "lighter";
@@ -687,17 +907,24 @@
     alVer(
       contenedor,
       () => {
+        aLaVista = true;
         ajustar();
         activar(pintar);
       },
-      () => desactivar(pintar)
+      () => {
+        aLaVista = false;
+        desactivar(pintar);
+      }
     );
+    alDesplazar.push((y, delta) => {
+      if (aLaVista) impulso = Math.min(1, impulso + Math.abs(delta) * 0.003);
+    });
     addEventListener("resize", ajustar);
   }
 
   function cupones() {
     const zona = $("#cupones");
-    if (!zona) return;
+    if (!zona || reducir) return;
     const abanico = $(".cupones__abanico", zona);
     let apuntando = false;
     const flotar = (dt, t) => {
@@ -709,14 +936,10 @@
     };
     alVer(
       zona,
-      () => {
-        zona.classList.add("visible");
-        if (!reducir) activar(flotar);
-      },
-      () => desactivar(flotar),
-      { threshold: 0.25 }
+      () => activar(flotar),
+      () => desactivar(flotar)
     );
-    if (!fino || reducir) return;
+    if (!fino) return;
     zona.addEventListener("pointermove", (evento) => {
       apuntando = true;
       const caja = zona.getBoundingClientRect();
@@ -763,12 +986,37 @@
     );
   }
 
-  function progreso() {
-    const linea = $(".progreso");
-    if (!linea) return;
-    const medir = (y) => linea.style.setProperty("--avance", limitar(y / Math.max(1, raiz.scrollHeight - innerHeight), 0, 1).toFixed(4));
+  function riel() {
+    const via = $("#riel");
+    const principal = $("main");
+    if (!via || !principal) return;
+    let nodos = [];
+    const recorrido = () => Math.max(1, raiz.scrollHeight - innerHeight);
+    const medir = (y) => {
+      const avance = limitar(y / recorrido(), 0, 1);
+      via.style.setProperty("--avance", avance.toFixed(4));
+      via.style.setProperty("--y", `${(avance * innerHeight).toFixed(1)}px`);
+      via.classList.toggle("activo", y > 160);
+      for (const { nodo, posicion } of nodos) nodo.classList.toggle("encendido", avance >= posicion);
+    };
+    const ubicar = () => {
+      nodos.forEach(({ nodo }) => nodo.remove());
+      nodos = $$(".seccion", principal)
+        .filter((seccion) => !seccion.hidden)
+        .map((seccion) => {
+          const posicion = limitar((principal.offsetTop + seccion.offsetTop - innerHeight * 0.5) / recorrido(), 0, 1);
+          const nodo = document.createElement("span");
+          nodo.className = "riel__nodo";
+          nodo.style.transform = `translate3d(0, ${(posicion * innerHeight).toFixed(1)}px, 0)`;
+          via.append(nodo);
+          return { nodo, posicion };
+        });
+      medir(scrollY);
+    };
     alDesplazar.push(medir);
-    medir(scrollY);
+    addEventListener("resize", ubicar);
+    if ("ResizeObserver" in window) new ResizeObserver(ubicar).observe(principal);
+    ubicar();
   }
 
   function confeti() {

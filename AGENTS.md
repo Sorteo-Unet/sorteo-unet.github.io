@@ -29,4 +29,5 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - Las fechas se muestran en hora de Venezuela (`America/Caracas`), sin depender del reloj del visitante.
 - Nombres de clases, funciones y textos en español.
 - Animar solo `transform` y `opacity` en CSS; los efectos de hover van dentro de `@media (hover: hover) and (pointer: fine)`.
-- Todo efecto debe respetar `prefers-reduced-motion` y dejar el contenido visible si `js/efectos.js` no carga.
+- Las animaciones se muestran en todos los dispositivos. Quien quiera las pausa con el botón del pie: eso guarda `sorteo-animaciones = pausa` en `localStorage` y pone la clase `quieto` en `<html>`. Todo efecto debe detenerse con `quieto`.
+- El contenido debe verse completo aunque `js/efectos.js` no cargue: las entradas de la portada son animaciones CSS y la clase `js` la pone el propio script.

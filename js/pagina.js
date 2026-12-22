@@ -111,6 +111,8 @@ import { SORTEO as config } from "../config.js";
     cuerpo.append(interior);
     cabeza.append(boton);
     base.append(cabeza, cuerpo);
+    base.dataset.revelar = "";
+    base.style.setProperty("--orden", Math.min(i, 4));
     listaBases.append(base);
     alternar(base, i === 0);
   });
@@ -134,6 +136,8 @@ import { SORTEO as config } from "../config.js";
     const ficha = crear("li", "organizador");
     const avatar = crear("span", "organizador__avatar", iniciales(nombre));
     avatar.setAttribute("aria-hidden", "true");
+    ficha.dataset.revelar = "";
+    ficha.style.setProperty("--orden", listaOrganizadores.children.length);
     ficha.append(avatar, nombre);
     listaOrganizadores.append(ficha);
   });
@@ -172,7 +176,14 @@ import { SORTEO as config } from "../config.js";
     $("#ganadores").hidden = false;
   }
 
-  const animable = !matchMedia("(prefers-reduced-motion: reduce)").matches && "animate" in Element.prototype;
+  const pausado = (() => {
+    try {
+      return localStorage.getItem("sorteo-animaciones") === "pausa";
+    } catch {
+      return false;
+    }
+  })();
+  const animable = !pausado && "animate" in Element.prototype;
   const ponerDigitos = (contenedor, texto) => {
     if (contenedor.dataset.texto === texto) return;
     const primera = contenedor.dataset.texto === undefined;
