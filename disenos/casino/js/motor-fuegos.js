@@ -1,4 +1,4 @@
-import { azar, brillo, encuadrar, limitar, uno, VUELTA } from "./trazo.js?v=19";
+import { azar, brillo, encuadrar, limitar, uno, VUELTA } from "./trazo.js?v=20";
 
 // Fuegos artificiales: los cohetes que se lanzan con un toque, la fiesta de «¡Feliz Navidad!» y el confeti.
 const PALETAS = [["#9db4ff", "#ffffff"], ["#35e6b4", "#ffffff"], ["#ffffff", "#35e6b4"], ["#ffc85c", "#ffffff"]];

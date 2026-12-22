@@ -1,4 +1,4 @@
-import { azar, brillo, encuadrar, hojaDe, limitar, VUELTA } from "./trazo.js?v=19";
+import { azar, brillo, encuadrar, hojaDe, limitar, VUELTA } from "./trazo.js?v=20";
 
 // Fondo de la página: pistas de circuito con pulsos, nieve en tres profundidades, chispas y una estrella fugaz.
 const COLORES = ["#9db4ff", "#35e6b4", "#35e6b4", "#ffffff"];

@@ -1,8 +1,8 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, presentar } from "./escena.js?v=19";
+import { alternarSonido, presentar } from "./escena.js?v=20";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=19").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=20").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;
@@ -102,7 +102,20 @@ const girarHasta = async (ganador, puesto) => {
   const { left, top, width, height } = disco.closest(".vivo__ruleta").getBoundingClientRect();
   const aLaVista = top + height > 0 && top < innerHeight;
   const completa = top >= 0 && top + height <= innerHeight;
-  const escena = presentar({
+  // La ruleta de la página se acomoda en el ganador cuando la escena ya la tapa, para no adelantar el resultado.
+  let lista = false;
+  const acomodar = () => {
+    if (lista) return;
+    lista = true;
+    rotular(gajo, abreviar(ganador));
+    disco.style.animation = "none";
+    disco.style.transform = `rotate(${-(gajo + 0.5) * ANGULO}deg)`;
+    letreros[gajo].classList.add("ganador");
+    cartel.textContent = ganador;
+    cartel.hidden = false;
+    if (!completa) document.querySelector("#en-vivo").scrollIntoView({ behavior: "instant" });
+  };
+  await presentar({
     puesto,
     total: PUESTOS,
     nombre: ganador,
@@ -110,17 +123,9 @@ const girarHasta = async (ganador, puesto) => {
     nombres,
     ensayo: Boolean(simular),
     origen: aLaVista ? { x: left + width / 2, y: top + height / 2, r: width * 0.4 } : null,
+    alCubrir: acomodar,
   }).catch(console.error);
-  // Mientras la escena la tapa, la ruleta de la página queda detenida en el ganador.
-  await esperar(1000);
-  rotular(gajo, abreviar(ganador));
-  disco.style.animation = "none";
-  disco.style.transform = `rotate(${-(gajo + 0.5) * ANGULO}deg)`;
-  letreros[gajo].classList.add("ganador");
-  cartel.textContent = ganador;
-  cartel.hidden = false;
-  if (!completa) document.querySelector("#en-vivo").scrollIntoView({ behavior: "instant" });
-  await escena;
+  acomodar();
 };
 
 const revisar = async () => {

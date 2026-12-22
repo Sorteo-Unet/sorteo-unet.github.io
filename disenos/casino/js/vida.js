@@ -1,6 +1,6 @@
 // Efectos de la propuesta: red neuronal, fuegos, nieve y movimiento con el scroll.
-import { lanzar } from "./fuegos.js?v=19";
-import { montar } from "./lienzos.js?v=19";
+import { lanzar } from "./fuegos.js?v=20";
+import { montar } from "./lienzos.js?v=20";
 
 const $ = (selector) => document.querySelector(selector);
 const quieto = document.documentElement.classList.contains("quieto");

@@ -1,4 +1,4 @@
-import { azar, encuadrar, hojaDe, limitar, VUELTA } from "./trazo.js?v=19";
+import { azar, encuadrar, hojaDe, limitar, VUELTA } from "./trazo.js?v=20";
 
 // Guirnalda de bombillos que se mecen con el scroll y cambian de color al tocarlos.
 const COLORES = ["#9db4ff", "#35e6b4", "#35e6b4", "#ffffff"];

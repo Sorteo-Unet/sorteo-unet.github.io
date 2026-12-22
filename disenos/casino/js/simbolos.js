@@ -1,5 +1,5 @@
-import { montar } from "./lienzos.js?v=19";
-import { indice, LUGARES, PASO } from "./motor-simbolos.js?v=19";
+import { montar } from "./lienzos.js?v=20";
+import { indice, LUGARES, PASO } from "./motor-simbolos.js?v=20";
 
 // Símbolos de la mesa de encantamientos en las filas de los ganadores que faltan por salir.
 // Cuando sale uno, los símbolos de su fila se traducen a su nombre, letra por letra.
