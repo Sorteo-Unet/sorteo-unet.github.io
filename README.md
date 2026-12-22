@@ -2,7 +2,7 @@
 
 Página del sorteo para estudiantes de la UNET, organizado por miembros del Centro de Estudiantes de Ingeniería Electrónica.
 
-Dirección pública: https://roberth1012.github.io/sorteo-devin-unet/
+Dirección pública: https://sorteo-unet.github.io/
 
 ## Cómo cambiar algo
 

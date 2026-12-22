@@ -23,7 +23,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 
 ## Reglas
 
-- Rutas siempre relativas: el sitio vive en `/sorteo-devin-unet/`.
+- Rutas siempre relativas. El sitio vive en la raíz de https://sorteo-unet.github.io/.
 - `js/pagina.js` y `js/efectos.js` se cargan como módulos, en ese orden; la página necesita un servidor HTTP, no se abre con `file://`.
 - El repositorio es público: nada de datos de participantes, contraseñas, cupones ni claves secretas.
 - Las fechas se muestran en hora de Venezuela (`America/Caracas`), sin depender del reloj del visitante.
