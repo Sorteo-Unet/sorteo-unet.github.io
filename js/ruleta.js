@@ -10,7 +10,14 @@ const PUESTOS = 3;
 const disco = document.querySelector(".ruleta__disco");
 const celdas = document.querySelector(".incognitas");
 const texto = document.querySelector(".vivo__texto");
-const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches || !("animate" in Element.prototype);
+const pausado = (() => {
+  try {
+    return localStorage.getItem("sorteo-animaciones") === "pausa";
+  } catch {
+    return false;
+  }
+})();
+const sinMovimiento = pausado || !("animate" in Element.prototype);
 
 const simulado = Date.parse(new URLSearchParams(location.search).get("ahora"));
 const desfase = Number.isNaN(simulado) ? 0 : simulado - Date.now();

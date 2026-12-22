@@ -162,7 +162,6 @@
     const texto = $(".portada__texto");
     const arbolito = $("#arbol");
     const abanico = $("#cupones");
-    const ruleta = $(".vivo__ruleta");
     const ultimos = new Map();
     const suavizar = (x) => 1 - (1 - x) ** 3;
     const arriba = (elemento) => {
@@ -187,7 +186,6 @@
       if (texto) poner(texto, "salida", limitar((alto * 0.38 - arriba(texto) - texto.offsetHeight) / (alto * 0.38), 0, 1));
       if (arbolito) poner(arbolito, "sube", limitar((alto * 0.3 - arriba(arbolito)) / (alto * 0.9), 0, 1));
       if (abanico) poner(abanico, "abre", suavizar(limitar((alto * 0.95 - arriba(abanico)) / (alto * 0.5), 0, 1)));
-      if (ruleta) poner(ruleta, "vuelta", limitar((alto - arriba(ruleta)) / alto, -0.5, 2.5) * 0.45);
     };
     const pedir = () => {
       if (pendiente) return;
