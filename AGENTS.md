@@ -1,0 +1,30 @@
+# Guía para agentes
+
+Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No hay paso de compilación ni dependencias.
+
+## Estructura
+
+- `index.html`: estructura y textos fijos.
+- `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores y bases. `SORTEO` es lo que editan los organizadores.
+- `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
+- `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
+- `css/estilos.css`: estilos, pensados primero para teléfono.
+- `img/`, `fuentes/`: recursos.
+- `supabase/migrations/`: esquema de la base de datos (tablas con RLS y funciones `estado_sorteo`, `ganadores`, `participantes_ruleta`, `girar`, `moderar`, `registrar_formulario`).
+- `formulario/enviar-a-supabase.gs`: Apps Script del formulario de Google; envía cada respuesta a `registrar_formulario`.
+
+## Verificación
+
+- Vista previa: `python3 -m http.server 8000` y abrir http://localhost:8000.
+- Simular una fecha: `?ahora=2026-12-24T13:00:00-04:00`.
+- Revisar en ancho de teléfono (390 px) y de escritorio, y en los cuatro estados, antes de subir cambios.
+
+## Reglas
+
+- Rutas siempre relativas: el sitio vive en `/sorteo-devin-unet/`.
+- `js/pagina.js` y `js/efectos.js` se cargan como módulos, en ese orden; la página necesita un servidor HTTP, no se abre con `file://`.
+- El repositorio es público: nada de datos de participantes, contraseñas, cupones ni claves secretas.
+- Las fechas se muestran en hora de Venezuela (`America/Caracas`), sin depender del reloj del visitante.
+- Nombres de clases, funciones y textos en español.
+- Animar solo `transform` y `opacity` en CSS; los efectos de hover van dentro de `@media (hover: hover) and (pointer: fine)`.
+- Todo efecto debe respetar `prefers-reduced-motion` y dejar el contenido visible si `js/efectos.js` no carga.

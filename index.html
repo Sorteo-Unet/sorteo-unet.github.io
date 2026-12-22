@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo de Navidad: 3 planes Max de Devin para estudiantes de la UNET</title>
+<meta name="description" content="Tres ganadores, un mes del plan Max de Devin para cada uno. Inscríbete con tu correo @unet.edu.ve hasta el jueves 24 de diciembre a las 12:00 del mediodía.">
+<meta name="theme-color" content="#05070f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_VE">
+<meta property="og:title" content="Sorteo de Navidad: 3 planes Max de Devin">
+<meta property="og:description" content="Para estudiantes de la UNET. Inscripciones hasta el jueves 24 de diciembre a las 12:00 del mediodía.">
+<meta property="og:url" content="https://roberth1012.github.io/sorteo-devin-unet/">
+<meta property="og:image" content="https://roberth1012.github.io/sorteo-devin-unet/img/portada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.className="js";setTimeout(function(){if(!window.__efectos)document.documentElement.className=""},3500)</script>
+<link rel="preload" href="fuentes/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/jetbrains-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<div class="foco" aria-hidden="true"></div>
+<div class="progreso" aria-hidden="true"></div>
+<div class="guirnalda" aria-hidden="true"><svg id="guirnalda"></svg></div>
+
+<header class="cabecera contenedor">
+  <a class="marca" href="#contenido">
+    <span class="marca__placa"><img src="img/logo-unet.jpg" alt="UNET" width="278" height="337"></span>
+    <span class="marca__texto">
+      <span class="marca__sobre">Centro de Estudiantes</span>
+      <span class="marca__nombre">Ingeniería Electrónica</span>
+    </span>
+  </a>
+  <nav class="menu" aria-label="Secciones">
+    <a href="#como-participar">Cómo participar</a>
+    <a href="#premio">Premio</a>
+    <a href="#en-vivo">Sorteo en vivo</a>
+    <a href="#bases">Bases</a>
+  </nav>
+  <span class="pastilla"><span class="pastilla__led"></span><span data-dato="fecha-corta">24 · DIC · 2026</span></span>
+</header>
+
+<p class="aviso contenedor" id="aviso-config" hidden>No se pudo cargar la configuración del sorteo. Revisa el archivo config.js.</p>
+<noscript><p class="aviso contenedor">Activa JavaScript para ver la cuenta regresiva y las bases del sorteo.</p></noscript>
+
+<main id="contenido">
+  <section class="portada contenedor">
+    <div class="portada__texto">
+      <p class="antetitulo entrada" style="--viaje:0px"><span class="antetitulo__led"></span><span data-descifrar>Sorteo de Navidad</span></p>
+      <h1 class="titular" aria-label="3 planes Max de Devin">
+        <span class="titular__linea" aria-hidden="true"><span class="titular__clip"><span class="titular__num" data-letras>3</span> <span data-letras>planes</span> <span data-letras>Max</span></span></span>
+        <span class="titular__linea" aria-hidden="true"><span class="titular__clip"><span class="titular__marca">de Devin</span></span><span class="sello"><span>Participar</span><b>es gratis</b></span></span>
+      </h1>
+      <p class="bajada entrada" style="--retardo:420">Tres ganadores. Un mes del plan Max de Devin para cada uno.</p>
+
+      <div class="cuenta entrada" id="cuenta" style="--retardo:520">
+        <p class="cuenta__titulo" id="cuenta-titulo">Las inscripciones cierran en</p>
+        <div class="cuenta__cajas" role="timer">
+          <div class="cuenta__caja"><span class="digitos" data-unidad="dias">--</span><span class="cuenta__rotulo">días</span></div>
+          <div class="cuenta__caja"><span class="digitos" data-unidad="horas">--</span><span class="cuenta__rotulo">horas</span></div>
+          <div class="cuenta__caja"><span class="digitos" data-unidad="minutos">--</span><span class="cuenta__rotulo">min</span></div>
+          <div class="cuenta__caja"><span class="digitos" data-unidad="segundos">--</span><span class="cuenta__rotulo">seg</span></div>
+        </div>
+      </div>
+
+      <div class="accion entrada" style="--retardo:600">
+        <a class="boton" id="boton-principal" aria-disabled="true"><span class="boton__texto">Inscripciones muy pronto</span><span class="boton__flecha" aria-hidden="true">→</span></a>
+        <a class="enlace" href="#bases">Ver las bases</a>
+      </div>
+      <p class="accion__nota entrada" id="accion-nota" style="--retardo:660;--viaje:0px">Gratis · Solo estudiantes de la UNET · Una inscripción por persona</p>
+    </div>
+    <div class="portada__arte entrada" style="--retardo:200;--viaje:0px">
+      <div class="arbol" id="arbol" role="img" aria-label="Árbol de Navidad dibujado como un circuito con luces LED">
+        <div class="arbol__escena">
+<svg viewBox="-16 -22 432 496" aria-hidden="true">
+<defs><radialGradient id="halo-r"><stop offset="0" stop-color="#ff4d5e" stop-opacity="0.8"/><stop offset="1" stop-color="#ff4d5e" stop-opacity="0"/></radialGradient><radialGradient id="halo-o"><stop offset="0" stop-color="#ffc83d" stop-opacity="0.8"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient><radialGradient id="halo-c"><stop offset="0" stop-color="#5cc8ff" stop-opacity="0.8"/><stop offset="1" stop-color="#5cc8ff" stop-opacity="0"/></radialGradient><radialGradient id="halo-b"><stop offset="0" stop-color="#ffe3a3" stop-opacity="0.8"/><stop offset="1" stop-color="#ffe3a3" stop-opacity="0"/></radialGradient><radialGradient id="halo-v"><stop offset="0" stop-color="#3df2a0" stop-opacity="0.2"/><stop offset="1" stop-color="#3df2a0" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="200" cy="230" rx="236" ry="260" fill="url(#halo-v)"/>
+<path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.10" d="M200,348 V54"/><path class="arbol__trazo" pathLength="1" style="--t:0.10" d="M200,348 V54"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.90" d="M200,78 h-28 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.90" d="M200,78 h-28 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.90" d="M200,78 h28 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.90" d="M200,78 h28 l16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.79" d="M200,124 h-55 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.79" d="M200,124 h-55 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.79" d="M200,124 h55 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.79" d="M200,124 h55 l16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.68" d="M200,170 h-82 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.68" d="M200,170 h-82 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.68" d="M200,170 h82 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.68" d="M200,170 h82 l16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.57" d="M200,216 h-109 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.57" d="M200,216 h-109 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.57" d="M200,216 h109 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.57" d="M200,216 h109 l16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.46" d="M200,262 h-136 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.46" d="M200,262 h-136 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.46" d="M200,262 h136 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.46" d="M200,262 h136 l16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.35" d="M200,308 h-163 l-16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.35" d="M200,308 h-163 l-16,16"/><path class="arbol__trazo arbol__trazo--halo" pathLength="1" style="--t:0.35" d="M200,308 h163 l16,16"/><path class="arbol__trazo" pathLength="1" style="--t:0.35" d="M200,308 h163 l16,16"/>
+<circle class="arbol__via" style="--t:1.20" cx="177" cy="78" r="5"/><circle class="arbol__via" style="--t:1.20" cx="223" cy="78" r="5"/><circle class="arbol__via" style="--t:1.09" cx="163" cy="124" r="5"/><circle class="arbol__via" style="--t:1.09" cx="237" cy="124" r="5"/><circle class="arbol__via" style="--t:0.98" cx="149" cy="170" r="5"/><circle class="arbol__via" style="--t:0.98" cx="251" cy="170" r="5"/><circle class="arbol__via" style="--t:0.87" cx="135" cy="216" r="5"/><circle class="arbol__via" style="--t:0.87" cx="265" cy="216" r="5"/><circle class="arbol__via" style="--t:0.76" cx="121" cy="262" r="5"/><circle class="arbol__via" style="--t:0.76" cx="279" cy="262" r="5"/><circle class="arbol__via" style="--t:0.65" cx="107" cy="308" r="5"/><circle class="arbol__via" style="--t:0.65" cx="293" cy="308" r="5"/>
+<path d="M134,360 h-13 M266,360 h13 M134,374 h-13 M266,374 h13 M134,388 h-13 M266,388 h13 M170,400 V446 M200,400 V446 M230,400 V446 " fill="none" stroke="#6ea8ff" stroke-width="3" stroke-linecap="round"/>
+<circle cx="170" cy="452" r="6" fill="#05070f" stroke="#6ea8ff" stroke-width="2.5"/><circle cx="200" cy="452" r="6" fill="#05070f" stroke="#6ea8ff" stroke-width="2.5"/><circle cx="230" cy="452" r="6" fill="#05070f" stroke="#6ea8ff" stroke-width="2.5"/>
+<rect x="134" y="348" width="132" height="52" rx="8" fill="#0e1a33" stroke="#6ea8ff" stroke-width="2.5"/>
+<circle cx="148" cy="361" r="3" fill="#6ea8ff"/>
+<text x="200" y="383" text-anchor="middle" fill="#f5f8ff" style="font-family:var(--mono);font-weight:700;font-size:24px;letter-spacing:3px">MAX</text>
+<g class="arbol__pulsos" style="--t:1.7"><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="2.20s" begin="0.00s" repeatCount="indefinite" path="M200,348 V78 h-28 l-16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="2.20s" begin="0.00s" repeatCount="indefinite"/></circle><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="2.42s" begin="1.83s" repeatCount="indefinite" path="M200,348 V124 h55 l16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="2.42s" begin="1.83s" repeatCount="indefinite"/></circle><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="2.64s" begin="2.44s" repeatCount="indefinite" path="M200,348 V170 h-82 l-16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="2.64s" begin="2.44s" repeatCount="indefinite"/></circle><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="2.86s" begin="1.27s" repeatCount="indefinite" path="M200,348 V216 h109 l16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="2.86s" begin="1.27s" repeatCount="indefinite"/></circle><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="3.08s" begin="1.88s" repeatCount="indefinite" path="M200,348 V262 h-136 l-16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="3.08s" begin="1.88s" repeatCount="indefinite"/></circle><circle r="3.4" fill="#eafff5" opacity="0"><animateMotion dur="3.30s" begin="0.71s" repeatCount="indefinite" path="M200,348 V308 h163 l16,16"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.82;1" dur="3.30s" begin="0.71s" repeatCount="indefinite"/></circle></g>
+<g transform="translate(156 94)"><g class="led" style="--t:1.45;--d:0.00s;--nivel:5"><circle class="led__halo" r="24" fill="url(#halo-r)"/><circle class="led__foco" r="7" fill="#ff4d5e"/></g></g><g transform="translate(244 94)"><g class="led" style="--t:1.45;--d:0.43s;--nivel:5"><circle class="led__halo" r="24" fill="url(#halo-c)"/><circle class="led__foco" r="7" fill="#5cc8ff"/></g></g><g transform="translate(129 140)"><g class="led" style="--t:1.34;--d:0.86s;--nivel:4"><circle class="led__halo" r="24" fill="url(#halo-o)"/><circle class="led__foco" r="7" fill="#ffc83d"/></g></g><g transform="translate(271 140)"><g class="led" style="--t:1.34;--d:1.29s;--nivel:4"><circle class="led__halo" r="24" fill="url(#halo-b)"/><circle class="led__foco" r="7" fill="#ffe3a3"/></g></g><g transform="translate(102 186)"><g class="led" style="--t:1.23;--d:1.72s;--nivel:3"><circle class="led__halo" r="24" fill="url(#halo-c)"/><circle class="led__foco" r="7" fill="#5cc8ff"/></g></g><g transform="translate(298 186)"><g class="led" style="--t:1.23;--d:2.15s;--nivel:3"><circle class="led__halo" r="24" fill="url(#halo-r)"/><circle class="led__foco" r="7" fill="#ff4d5e"/></g></g><g transform="translate(75 232)"><g class="led" style="--t:1.12;--d:2.58s;--nivel:2"><circle class="led__halo" r="24" fill="url(#halo-b)"/><circle class="led__foco" r="7" fill="#ffe3a3"/></g></g><g transform="translate(325 232)"><g class="led" style="--t:1.12;--d:0.41s;--nivel:2"><circle class="led__halo" r="24" fill="url(#halo-o)"/><circle class="led__foco" r="7" fill="#ffc83d"/></g></g><g transform="translate(48 278)"><g class="led" style="--t:1.01;--d:0.84s;--nivel:1"><circle class="led__halo" r="24" fill="url(#halo-r)"/><circle class="led__foco" r="7" fill="#ff4d5e"/></g></g><g transform="translate(352 278)"><g class="led" style="--t:1.01;--d:1.27s;--nivel:1"><circle class="led__halo" r="24" fill="url(#halo-c)"/><circle class="led__foco" r="7" fill="#5cc8ff"/></g></g><g transform="translate(21 324)"><g class="led" style="--t:0.90;--d:1.70s;--nivel:0"><circle class="led__halo" r="24" fill="url(#halo-o)"/><circle class="led__foco" r="7" fill="#ffc83d"/></g></g><g transform="translate(379 324)"><g class="led" style="--t:0.90;--d:2.13s;--nivel:0"><circle class="led__halo" r="24" fill="url(#halo-b)"/><circle class="led__foco" r="7" fill="#ffe3a3"/></g></g>
+<g transform="translate(200 30)"><g class="estrella" style="--t:1.55;--nivel:6"><circle class="led__halo" r="46" fill="url(#halo-o)"/>
+<g class="estrella__rayos" stroke="#ffc83d" stroke-width="2.2" stroke-linecap="round" opacity="0.75"><line x1="31.0" y1="0.0" x2="44.0" y2="0.0"/><line x1="21.9" y1="21.9" x2="26.9" y2="26.9"/><line x1="0.0" y1="31.0" x2="0.0" y2="44.0"/><line x1="-21.9" y1="21.9" x2="-26.9" y2="26.9"/><line x1="-31.0" y1="0.0" x2="-44.0" y2="0.0"/><line x1="-21.9" y1="-21.9" x2="-26.9" y2="-26.9"/><line x1="-0.0" y1="-31.0" x2="-0.0" y2="-44.0"/><line x1="21.9" y1="-21.9" x2="26.9" y2="-26.9"/></g>
+<polygon class="estrella__cuerpo" points="0.0,-26.0 6.5,-8.9 24.7,-8.0 10.5,3.4 15.3,21.0 0.0,11.0 -15.3,21.0 -10.5,3.4 -24.7,-8.0 -6.5,-8.9" fill="#ffc83d"/></g></g>
+</svg>
+          <canvas id="helice" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <p class="arbol__pista" aria-hidden="true">Toca el árbol</p>
+    </div>
+  </section>
+
+  <div class="cinta-marco" aria-hidden="true"><div class="cinta"><div class="cinta__pista"><div class="cinta__grupo"><span>Sorteo de Navidad</span><i>✦</i><span>3 planes Max</span><i>✦</i><span>Estudiantes UNET</span><i>✦</i><span>24 de diciembre</span><i>✦</i><span>En vivo</span><i>✦</i><span>Gratis</span><i>✦</i></div><div class="cinta__grupo"><span>Sorteo de Navidad</span><i>✦</i><span>3 planes Max</span><i>✦</i><span>Estudiantes UNET</span><i>✦</i><span>24 de diciembre</span><i>✦</i><span>En vivo</span><i>✦</i><span>Gratis</span><i>✦</i></div></div></div></div>
+
+  <section class="seccion contenedor" id="como-participar">
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>Paso a paso</span></p>
+      <h2>Cómo participar</h2>
+    </header>
+    <ol class="pasos">
+      <li class="paso tarjeta" data-revelar data-luz style="--orden:0">
+        <span class="paso__fantasma" aria-hidden="true">01</span>
+        <span class="paso__nodo" aria-hidden="true">1</span>
+        <h3>Sigue las cuentas en Instagram</h3>
+        <p id="paso-instagram">Las cuentas que hay que seguir se anunciarán aquí.</p>
+      </li>
+      <li class="paso tarjeta" data-revelar data-luz style="--orden:1">
+        <span class="paso__fantasma" aria-hidden="true">02</span>
+        <span class="paso__nodo" aria-hidden="true">2</span>
+        <h3>Llena el formulario</h3>
+        <p>Entra con tu correo <span class="mono">@unet.edu.ve</span> y escribe tu nombre completo, tu carrera y tu usuario de Instagram. Tienes hasta el <span data-dato="cierre">jueves 24 de diciembre a las 12:00 del mediodía</span>.</p>
+      </li>
+      <li class="paso tarjeta" data-revelar data-luz style="--orden:2">
+        <span class="paso__fantasma" aria-hidden="true">03</span>
+        <span class="paso__nodo" aria-hidden="true">3</span>
+        <h3>Mira el sorteo en vivo</h3>
+        <p>El <span data-dato="sorteo">jueves 24 de diciembre a las 3:00&nbsp;p.&nbsp;m.</span> la ruleta gira en esta misma página y elige a los tres ganadores.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="seccion contenedor" id="premio">
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>Lo que te llevas</span></p>
+      <h2>El premio</h2>
+    </header>
+    <div class="premio">
+      <div class="cupones" id="cupones" aria-hidden="true">
+        <div class="cupones__abanico"><div class="cupon" style="--i:0"><span class="cupon__chip"></span><span class="cupon__numero">01/03</span><span class="cupon__plan">Plan Max</span><span class="cupon__detalle">1 mes · Devin</span><span class="cupon__brillo"></span></div><div class="cupon" style="--i:1"><span class="cupon__chip"></span><span class="cupon__numero">02/03</span><span class="cupon__plan">Plan Max</span><span class="cupon__detalle">1 mes · Devin</span><span class="cupon__brillo"></span></div><div class="cupon" style="--i:2"><span class="cupon__chip"></span><span class="cupon__numero">03/03</span><span class="cupon__plan">Plan Max</span><span class="cupon__detalle">1 mes · Devin</span><span class="cupon__brillo"></span></div></div>
+      </div>
+      <div class="premio__texto tarjeta" data-revelar data-luz>
+        <p class="premio__grande">Tres ganadores, un mes del plan Max de Devin para cada uno.</p>
+        <p>Devin es un agente de inteligencia artificial para programar.</p>
+        <dl class="ficha">
+          <div><dt>Ganadores</dt><dd>3</dd></div>
+          <div><dt>Premio</dt><dd>1 mes del plan Max</dd></div>
+          <div><dt>Valor de cada cupón</dt><dd>200 USD</dd></div>
+          <div><dt>Canje hasta</dt><dd data-dato="vencimiento-corto">31 dic 2026</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion contenedor" id="en-vivo">
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>24 de diciembre</span></p>
+      <h2>Sorteo en vivo</h2>
+    </header>
+    <div class="vivo tarjeta" data-revelar data-luz>
+      <div class="vivo__ruleta">
+<svg viewBox="-12 -12 424 424" aria-hidden="true">
+<circle cx="200" cy="200" r="198" fill="#0a1226" stroke="#2b4e96" stroke-width="2"/>
+<g class="ruleta__disco">
+<g stroke="#2b4e96" stroke-width="1.2" stroke-opacity="0.9"><path d="M200,200 L200.0,30.0 A170,170 0 0 1 244.0,35.8 Z" fill="#0f2147"/><path d="M200,200 L244.0,35.8 A170,170 0 0 1 285.0,52.8 Z" fill="#16306a"/><path d="M200,200 L285.0,52.8 A170,170 0 0 1 320.2,79.8 Z" fill="#0f2147"/><path d="M200,200 L320.2,79.8 A170,170 0 0 1 347.2,115.0 Z" fill="#16306a"/><path d="M200,200 L347.2,115.0 A170,170 0 0 1 364.2,156.0 Z" fill="#0f2147"/><path d="M200,200 L364.2,156.0 A170,170 0 0 1 370.0,200.0 Z" fill="#16306a"/><path d="M200,200 L370.0,200.0 A170,170 0 0 1 364.2,244.0 Z" fill="#0f2147"/><path d="M200,200 L364.2,244.0 A170,170 0 0 1 347.2,285.0 Z" fill="#16306a"/><path d="M200,200 L347.2,285.0 A170,170 0 0 1 320.2,320.2 Z" fill="#0f2147"/><path d="M200,200 L320.2,320.2 A170,170 0 0 1 285.0,347.2 Z" fill="#16306a"/><path d="M200,200 L285.0,347.2 A170,170 0 0 1 244.0,364.2 Z" fill="#0f2147"/><path d="M200,200 L244.0,364.2 A170,170 0 0 1 200.0,370.0 Z" fill="#16306a"/><path d="M200,200 L200.0,370.0 A170,170 0 0 1 156.0,364.2 Z" fill="#0f2147"/><path d="M200,200 L156.0,364.2 A170,170 0 0 1 115.0,347.2 Z" fill="#16306a"/><path d="M200,200 L115.0,347.2 A170,170 0 0 1 79.8,320.2 Z" fill="#0f2147"/><path d="M200,200 L79.8,320.2 A170,170 0 0 1 52.8,285.0 Z" fill="#16306a"/><path d="M200,200 L52.8,285.0 A170,170 0 0 1 35.8,244.0 Z" fill="#0f2147"/><path d="M200,200 L35.8,244.0 A170,170 0 0 1 30.0,200.0 Z" fill="#16306a"/><path d="M200,200 L30.0,200.0 A170,170 0 0 1 35.8,156.0 Z" fill="#0f2147"/><path d="M200,200 L35.8,156.0 A170,170 0 0 1 52.8,115.0 Z" fill="#16306a"/><path d="M200,200 L52.8,115.0 A170,170 0 0 1 79.8,79.8 Z" fill="#0f2147"/><path d="M200,200 L79.8,79.8 A170,170 0 0 1 115.0,52.8 Z" fill="#16306a"/><path d="M200,200 L115.0,52.8 A170,170 0 0 1 156.0,35.8 Z" fill="#0f2147"/><path d="M200,200 L156.0,35.8 A170,170 0 0 1 200.0,30.0 Z" fill="#16306a"/></g>
+<circle cx="219.1" cy="55.2" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="255.9" cy="65.1" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="288.9" cy="84.2" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="315.8" cy="111.1" r="4.5" fill="#ffe3a3" opacity="0.85"/><circle cx="334.9" cy="144.1" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="344.8" cy="180.9" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="344.8" cy="219.1" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="334.9" cy="255.9" r="4.5" fill="#ffe3a3" opacity="0.85"/><circle cx="315.8" cy="288.9" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="288.9" cy="315.8" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="255.9" cy="334.9" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="219.1" cy="344.8" r="4.5" fill="#ffe3a3" opacity="0.85"/><circle cx="180.9" cy="344.8" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="144.1" cy="334.9" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="111.1" cy="315.8" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="84.2" cy="288.9" r="4.5" fill="#ffe3a3" opacity="0.85"/><circle cx="65.1" cy="255.9" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="55.2" cy="219.1" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="55.2" cy="180.9" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="65.1" cy="144.1" r="4.5" fill="#ffe3a3" opacity="0.85"/><circle cx="84.2" cy="111.1" r="4.5" fill="#ff4d5e" opacity="0.85"/><circle cx="111.1" cy="84.2" r="4.5" fill="#ffc83d" opacity="0.85"/><circle cx="144.1" cy="65.1" r="4.5" fill="#5cc8ff" opacity="0.85"/><circle cx="180.9" cy="55.2" r="4.5" fill="#ffe3a3" opacity="0.85"/>
+</g>
+<circle cx="200" cy="200" r="172" fill="none" stroke="#6ea8ff" stroke-width="4"/>
+<circle class="ruleta__led" style="--d:0.00s" fill="#ff4d5e" cx="200.0" cy="11.0" r="5"/><circle class="ruleta__led" style="--d:0.05s" fill="#ffc83d" cx="248.9" cy="17.4" r="5"/><circle class="ruleta__led" style="--d:0.10s" fill="#5cc8ff" cx="294.5" cy="36.3" r="5"/><circle class="ruleta__led" style="--d:0.15s" fill="#ffe3a3" cx="333.6" cy="66.4" r="5"/><circle class="ruleta__led" style="--d:0.20s" fill="#ff4d5e" cx="363.7" cy="105.5" r="5"/><circle class="ruleta__led" style="--d:0.25s" fill="#ffc83d" cx="382.6" cy="151.1" r="5"/><circle class="ruleta__led" style="--d:0.30s" fill="#5cc8ff" cx="389.0" cy="200.0" r="5"/><circle class="ruleta__led" style="--d:0.35s" fill="#ffe3a3" cx="382.6" cy="248.9" r="5"/><circle class="ruleta__led" style="--d:0.40s" fill="#ff4d5e" cx="363.7" cy="294.5" r="5"/><circle class="ruleta__led" style="--d:0.45s" fill="#ffc83d" cx="333.6" cy="333.6" r="5"/><circle class="ruleta__led" style="--d:0.50s" fill="#5cc8ff" cx="294.5" cy="363.7" r="5"/><circle class="ruleta__led" style="--d:0.55s" fill="#ffe3a3" cx="248.9" cy="382.6" r="5"/><circle class="ruleta__led" style="--d:0.60s" fill="#ff4d5e" cx="200.0" cy="389.0" r="5"/><circle class="ruleta__led" style="--d:0.65s" fill="#ffc83d" cx="151.1" cy="382.6" r="5"/><circle class="ruleta__led" style="--d:0.70s" fill="#5cc8ff" cx="105.5" cy="363.7" r="5"/><circle class="ruleta__led" style="--d:0.75s" fill="#ffe3a3" cx="66.4" cy="333.6" r="5"/><circle class="ruleta__led" style="--d:0.80s" fill="#ff4d5e" cx="36.3" cy="294.5" r="5"/><circle class="ruleta__led" style="--d:0.85s" fill="#ffc83d" cx="17.4" cy="248.9" r="5"/><circle class="ruleta__led" style="--d:0.90s" fill="#5cc8ff" cx="11.0" cy="200.0" r="5"/><circle class="ruleta__led" style="--d:0.95s" fill="#ffe3a3" cx="17.4" cy="151.1" r="5"/><circle class="ruleta__led" style="--d:1.00s" fill="#ff4d5e" cx="36.3" cy="105.5" r="5"/><circle class="ruleta__led" style="--d:1.05s" fill="#ffc83d" cx="66.4" cy="66.4" r="5"/><circle class="ruleta__led" style="--d:1.10s" fill="#5cc8ff" cx="105.5" cy="36.3" r="5"/><circle class="ruleta__led" style="--d:1.15s" fill="#ffe3a3" cx="151.1" cy="17.4" r="5"/>
+<circle cx="200" cy="200" r="48" fill="#0e1a33" stroke="#6ea8ff" stroke-width="3"/>
+<polygon points="200.0,174.0 206.5,191.1 224.7,192.0 210.5,203.4 215.3,221.0 200.0,211.0 184.7,221.0 189.5,203.4 175.3,192.0 193.5,191.1" fill="#ffc83d"/>
+<polygon class="ruleta__puntero" points="200,44 180,0 220,0" fill="#ffc83d" stroke="#05070f" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+      </div>
+      <div class="vivo__texto">
+        <p class="vivo__insignia"><span class="vivo__punto"></span>En vivo · <span data-dato="sorteo-corto">24 dic, 3:00&nbsp;p.&nbsp;m.</span></p>
+        <p class="vivo__grande">La ruleta gira aquí mismo.</p>
+        <p>El <span data-dato="sorteo">jueves 24 de diciembre a las 3:00&nbsp;p.&nbsp;m.</span> se hacen tres giros, uno por ganador. Cualquiera que tenga este enlace puede verlo en vivo, sin instalar nada.</p>
+        <ul class="incognitas" aria-hidden="true"><li><span>Ganador 1</span><b data-enigma>▓▒░▓▒░▓▒░▓▒</b></li><li><span>Ganador 2</span><b data-enigma>▓▒░▓▒░▓▒░▓▒</b></li><li><span>Ganador 3</span><b data-enigma>▓▒░▓▒░▓▒░▓▒</b></li></ul>
+        <p class="vivo__falta" id="vivo-falta" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion contenedor" id="ganadores" hidden>
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>Resultado</span></p>
+      <h2>Ganadores</h2>
+    </header>
+    <ol class="ganadores" id="lista-ganadores"></ol>
+    <figure class="captura" id="captura" hidden>
+      <img alt="Captura de la ruleta con los ganadores" loading="lazy">
+      <figcaption>Captura de la ruleta al terminar el sorteo.</figcaption>
+    </figure>
+  </section>
+
+  <section class="seccion contenedor" id="bases">
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>Reglas claras</span></p>
+      <h2>Bases</h2>
+    </header>
+    <div class="bases__barra"><button class="enlace" id="abrir-bases" type="button" hidden>Abrir todas</button></div>
+    <ol class="bases" id="lista-bases"></ol>
+  </section>
+
+  <section class="seccion contenedor" id="organizan">
+    <header class="seccion__cabeza" data-revelar>
+      <p class="rotulo"><span data-descifrar>Quiénes somos</span></p>
+      <h2>Organizan</h2>
+    </header>
+    <ul class="organizadores" id="lista-organizadores"></ul>
+    <p class="organizan__nota">Miembros del Centro de Estudiantes de Ingeniería Electrónica de la UNET.</p>
+    <p class="organizan__contacto" id="contacto" hidden>Contacto: <a></a></p>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="cinta cinta--pie" aria-hidden="true"><div class="cinta__pista"><div class="cinta__grupo"><span>Feliz Navidad</span><i>✦</i><span>Sorteo UNET</span><i>✦</i><span>Feliz Navidad</span><i>✦</i><span>Sorteo UNET</span><i>✦</i></div><div class="cinta__grupo"><span>Feliz Navidad</span><i>✦</i><span>Sorteo UNET</span><i>✦</i><span>Feliz Navidad</span><i>✦</i><span>Sorteo UNET</span><i>✦</i></div></div></div>
+  <p class="pie__texto contenedor">Sorteo organizado por estudiantes de la UNET. Instagram no patrocina, avala ni administra este sorteo.</p>
+</footer>
+
+<div class="barra" id="barra">
+  <div class="barra__cuenta"><span class="barra__etiqueta" id="barra-etiqueta">Cierra en</span><span id="barra-cuenta">--</span></div>
+  <a class="boton boton--chico" id="barra-boton" aria-disabled="true"><span class="boton__texto">Muy pronto</span><span class="boton__flecha" aria-hidden="true">→</span></a>
+</div>
+
+<script type="module" src="js/pagina.js"></script>
+<script type="module" src="js/efectos.js"></script>
+</body>
+</html>

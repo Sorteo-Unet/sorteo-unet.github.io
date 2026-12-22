@@ -1,0 +1,832 @@
+(() => {
+  window.__efectos = true;
+  const raiz = document.documentElement;
+  const $ = (selector, base = document) => base.querySelector(selector);
+  const $$ = (selector, base = document) => [...base.querySelectorAll(selector)];
+  const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const azar = (min, max) => min + Math.random() * (max - min);
+  const limitar = (valor, min, max) => Math.min(max, Math.max(min, valor));
+  const COLORES = ["#ff4d5e", "#ffc83d", "#3df2a0", "#5cc8ff"];
+  const VUELTA = Math.PI * 2;
+
+  const tareas = new Set();
+  let cuadro = 0;
+  let previo = 0;
+  const bucle = (ahora) => {
+    const dt = Math.min(0.05, (ahora - previo) / 1000);
+    previo = ahora;
+    tareas.forEach((tarea) => tarea(dt, ahora / 1000));
+    cuadro = tareas.size ? requestAnimationFrame(bucle) : 0;
+  };
+  const encender = () => {
+    if (cuadro || !tareas.size || document.hidden) return;
+    previo = performance.now();
+    cuadro = requestAnimationFrame(bucle);
+  };
+  const activar = (tarea) => {
+    tareas.add(tarea);
+    encender();
+  };
+  const desactivar = (tarea) => tareas.delete(tarea);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return encender();
+    cancelAnimationFrame(cuadro);
+    cuadro = 0;
+  });
+
+  const alVer = (elementos, entrar, salir, opciones) => {
+    const lista = [].concat(elementos).filter(Boolean);
+    if (!("IntersectionObserver" in window)) return lista.forEach((elemento) => entrar(elemento, { unobserve() {} }));
+    const observador = new IntersectionObserver((entradas) => {
+      entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) entrar(entrada.target, observador);
+        else if (salir) salir(entrada.target);
+      });
+    }, opciones);
+    lista.forEach((elemento) => observador.observe(elemento));
+  };
+
+  const alDesplazar = [];
+  let ultimoY = scrollY;
+  addEventListener(
+    "scroll",
+    () => {
+      const y = scrollY;
+      const delta = y - ultimoY;
+      ultimoY = y;
+      alDesplazar.forEach((oyente) => oyente(y, delta));
+    },
+    { passive: true }
+  );
+
+  const brillo = (color, radio) => {
+    const lienzo = document.createElement("canvas");
+    lienzo.width = lienzo.height = radio * 2;
+    const ctx = lienzo.getContext("2d");
+    const degradado = ctx.createRadialGradient(radio, radio, 0, radio, radio, radio);
+    degradado.addColorStop(0, "#ffffff");
+    degradado.addColorStop(0.22, `${color}dd`);
+    degradado.addColorStop(1, `${color}00`);
+    ctx.fillStyle = degradado;
+    ctx.fillRect(0, 0, radio * 2, radio * 2);
+    return lienzo;
+  };
+
+  let chispas = () => {};
+
+  if (!document.body.dataset.estado) {
+    const aviso = $("#aviso-config");
+    if (aviso) aviso.hidden = false;
+  }
+
+  [letras, revelar, descifrar, enigmas, luces, foco, iman, guirnalda, fondo, arbol, cupones, cinta, barra, progreso, confeti, entrada].forEach(
+    (efecto) => {
+      try {
+        efecto();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  );
+
+  function letras() {
+    let indice = 0;
+    $$("[data-letras]").forEach((palabra) => {
+      const texto = palabra.textContent;
+      palabra.textContent = "";
+      for (const caracter of texto) {
+        const letra = document.createElement("span");
+        letra.className = "letra";
+        letra.style.setProperty("--i", indice++);
+        letra.textContent = caracter;
+        palabra.append(letra);
+      }
+    });
+  }
+
+  function entrada() {
+    const listo = () => {
+      document.body.classList.add("listo");
+      document.dispatchEvent(new Event("sorteo:listo"));
+    };
+    if (reducir) return listo();
+    const fuentes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([fuentes, new Promise((resolver) => setTimeout(resolver, 900))]).then(() =>
+      requestAnimationFrame(() => requestAnimationFrame(listo))
+    );
+  }
+
+  function revelar() {
+    const elementos = $$("[data-revelar]");
+    if (reducir) return elementos.forEach((elemento) => elemento.classList.add("visible"));
+    alVer(
+      elementos,
+      (elemento, observador) => {
+        elemento.classList.add("visible");
+        observador.unobserve(elemento);
+      },
+      null,
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+  }
+
+  function descifrar() {
+    if (reducir) return;
+    const GLIFOS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&<>/";
+    const correr = (elemento) => {
+      const final = elemento.dataset.final || (elemento.dataset.final = elemento.textContent);
+      const inicio = performance.now();
+      const paso = (ahora) => {
+        const avance = Math.min(1, (ahora - inicio) / 800);
+        const fijos = Math.floor(avance * final.length);
+        elemento.textContent = [...final]
+          .map((caracter, i) => (i < fijos || caracter === " " ? caracter : GLIFOS[(Math.random() * GLIFOS.length) | 0]))
+          .join("");
+        if (avance < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    };
+    $$("[data-descifrar]").forEach((elemento) => {
+      if (elemento.closest(".portada")) {
+        document.addEventListener("sorteo:listo", () => correr(elemento), { once: true });
+        return;
+      }
+      alVer(
+        elemento,
+        (objetivo, observador) => {
+          correr(objetivo);
+          observador.unobserve(objetivo);
+        },
+        null,
+        { threshold: 0.6 }
+      );
+    });
+  }
+
+  function enigmas() {
+    const celdas = $$("[data-enigma]");
+    if (!celdas.length || reducir) return;
+    const BLOQUES = "▓▒░█";
+    let reloj = 0;
+    const mezclar = () =>
+      celdas.forEach((celda) => {
+        celda.textContent = Array.from({ length: 11 }, () => BLOQUES[(Math.random() * BLOQUES.length) | 0]).join("");
+      });
+    alVer(
+      $(".incognitas"),
+      () => {
+        reloj = reloj || setInterval(mezclar, 110);
+      },
+      () => {
+        clearInterval(reloj);
+        reloj = 0;
+      }
+    );
+  }
+
+  function luces() {
+    if (!fino) return;
+    $$("[data-luz]").forEach((tarjeta) =>
+      tarjeta.addEventListener("pointermove", (evento) => {
+        const caja = tarjeta.getBoundingClientRect();
+        tarjeta.style.setProperty("--lx", `${evento.clientX - caja.left}px`);
+        tarjeta.style.setProperty("--ly", `${evento.clientY - caja.top}px`);
+      })
+    );
+  }
+
+  function foco() {
+    const luz = $(".foco");
+    if (!luz || !fino) return;
+    let pendiente = false;
+    let x = 0;
+    let y = 0;
+    addEventListener(
+      "pointermove",
+      (evento) => {
+        x = evento.clientX;
+        y = evento.clientY;
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(() => {
+          pendiente = false;
+          luz.style.setProperty("--mx", `${x}px`);
+          luz.style.setProperty("--my", `${y}px`);
+          luz.classList.add("activo");
+        });
+      },
+      { passive: true }
+    );
+    raiz.addEventListener("pointerleave", () => luz.classList.remove("activo"));
+  }
+
+  function iman() {
+    if (!fino || reducir) return;
+    $$(".boton").forEach((boton) => {
+      boton.addEventListener("pointermove", (evento) => {
+        const caja = boton.getBoundingClientRect();
+        boton.style.setProperty("--ix", `${(((evento.clientX - caja.left) / caja.width - 0.5) * 12).toFixed(1)}px`);
+        boton.style.setProperty("--iy", `${(((evento.clientY - caja.top) / caja.height - 0.5) * 8).toFixed(1)}px`);
+      });
+      boton.addEventListener("pointerleave", () => {
+        boton.style.setProperty("--ix", "0px");
+        boton.style.setProperty("--iy", "0px");
+      });
+    });
+  }
+
+  function guirnalda() {
+    const svg = $("#guirnalda");
+    if (!svg) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const nodo = (nombre, atributos = {}) => {
+      const elemento = document.createElementNS(NS, nombre);
+      for (const [clave, valor] of Object.entries(atributos)) elemento.setAttribute(clave, valor);
+      return elemento;
+    };
+    let focos = [];
+    let ancho = 0;
+    let encendida = false;
+
+    const oscilar = (dt) => {
+      let energia = 0;
+      for (const foco of focos) {
+        foco.velocidad += (-90 * foco.angulo - 5.5 * foco.velocidad) * dt;
+        foco.angulo += foco.velocidad * dt;
+        energia += Math.abs(foco.angulo) + Math.abs(foco.velocidad) * 0.1;
+        foco.grupo.setAttribute("transform", `rotate(${foco.angulo.toFixed(2)} ${foco.x.toFixed(1)} ${foco.y.toFixed(1)})`);
+      }
+      if (energia < 0.04 * focos.length) desactivar(oscilar);
+    };
+    const empujar = (fuerza, cerca) => {
+      if (reducir) return;
+      for (const foco of focos) {
+        if (cerca !== undefined && Math.abs(foco.x - cerca) > 70) continue;
+        foco.velocidad += fuerza * azar(0.6, 1.4);
+      }
+      activar(oscilar);
+    };
+
+    const construir = () => {
+      const nuevo = raiz.clientWidth;
+      if (nuevo === ancho) return;
+      ancho = nuevo;
+      const tramos = Math.max(2, Math.round(ancho / 210));
+      const paso = (ancho + 40) / tramos;
+      const defs = nodo("defs");
+      COLORES.forEach((color, i) => {
+        const degradado = nodo("radialGradient", { id: `luz-${i}` });
+        degradado.append(
+          nodo("stop", { offset: 0, "stop-color": color, "stop-opacity": 0.8 }),
+          nodo("stop", { offset: 1, "stop-color": color, "stop-opacity": 0 })
+        );
+        defs.append(degradado);
+      });
+      const piezas = [];
+      let trazo = "M-20,8";
+      focos = [];
+      for (let i = 0; i < tramos; i++) {
+        const x0 = -20 + i * paso;
+        const x2 = x0 + paso;
+        const y0 = i % 2 ? 12 : 8;
+        const y2 = i % 2 ? 8 : 12;
+        const x1 = (x0 + x2) / 2;
+        const y1 = 56;
+        trazo += ` Q${x1.toFixed(1)},${y1} ${x2.toFixed(1)},${y2}`;
+        for (const t of [0.2, 0.4, 0.6, 0.8]) {
+          const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * x1 + t ** 2 * x2;
+          const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * y1 + t ** 2 * y2;
+          const n = focos.length;
+          const color = n % COLORES.length;
+          const grupo = nodo("g", { class: encendida ? "bombillo" : "bombillo apagado" });
+          const luz = nodo("g", { class: "bombillo__luz" });
+          grupo.style.setProperty("--n", n);
+          grupo.style.setProperty("--par", n % 2);
+          grupo.style.setProperty("--d", `${((n * 0.37) % 2).toFixed(2)}s`);
+          luz.append(
+            nodo("ellipse", { class: "bombillo__halo", cx: x.toFixed(1), cy: (y + 15).toFixed(1), rx: 18, ry: 21, fill: `url(#luz-${color})` }),
+            nodo("ellipse", { class: "bombillo__vidrio", cx: x.toFixed(1), cy: (y + 15).toFixed(1), rx: 6, ry: 9, fill: COLORES[color] })
+          );
+          grupo.append(nodo("rect", { class: "guirnalda__base", x: (x - 4).toFixed(1), y: (y - 1).toFixed(1), width: 8, height: 8, rx: 2 }), luz);
+          piezas.push(grupo);
+          focos.push({ grupo, x, y, color, angulo: reducir ? 0 : azar(-16, 16), velocidad: 0 });
+        }
+      }
+      svg.setAttribute("viewBox", `0 0 ${ancho} 72`);
+      svg.replaceChildren(defs, nodo("path", { class: "guirnalda__cable", d: trazo }), ...piezas);
+      if (!reducir) activar(oscilar);
+    };
+
+    alDesplazar.push((y, delta) => {
+      if (y < 500) empujar(limitar(delta * 2.4, -170, 170));
+    });
+    if (fino) {
+      addEventListener(
+        "pointermove",
+        (evento) => {
+          if (evento.clientY + scrollY < 90 && Math.abs(evento.movementX) > 2) empujar(limitar(evento.movementX * 4, -200, 200), evento.clientX);
+        },
+        { passive: true }
+      );
+    }
+    svg.addEventListener("click", (evento) => {
+      const grupo = evento.target.closest(".bombillo");
+      const foco = focos.find((candidato) => candidato.grupo === grupo);
+      if (!foco) return;
+      foco.color = (foco.color + 1) % COLORES.length;
+      $(".bombillo__vidrio", grupo).setAttribute("fill", COLORES[foco.color]);
+      $(".bombillo__halo", grupo).setAttribute("fill", `url(#luz-${foco.color})`);
+      foco.velocidad += azar(180, 300) * (Math.random() < 0.5 ? -1 : 1);
+      if (!reducir) activar(oscilar);
+      chispas(evento.clientX, evento.clientY, foco.color);
+    });
+    document.addEventListener(
+      "sorteo:listo",
+      () => {
+        encendida = true;
+        focos.forEach((foco, i) => setTimeout(() => foco.grupo.classList.remove("apagado"), reducir ? 0 : 200 + i * 55));
+      },
+      { once: true }
+    );
+    if (!reducir) {
+      const MODOS = ["", "ola", "alterno"];
+      let modo = 0;
+      setInterval(() => {
+        modo = (modo + 1) % MODOS.length;
+        svg.dataset.modo = MODOS[modo];
+      }, 9000);
+    }
+    construir();
+    addEventListener("resize", construir);
+  }
+
+  function fondo() {
+    const lienzo = $("#fondo");
+    if (!lienzo) return;
+    const ctx = lienzo.getContext("2d");
+    const brillos = COLORES.map((color) => brillo(color, 24));
+    const bruma = brillo("#ffffff", 32);
+    const CAPAS = [
+      { por: 26000, tope: 46, radio: [0.6, 1.4], caida: [10, 24], alfa: [0.25, 0.5], paralaje: 0.04 },
+      { por: 52000, tope: 24, radio: [1.4, 2.4], caida: [24, 44], alfa: [0.3, 0.6], paralaje: 0.1 },
+      { por: 190000, tope: 7, radio: [6, 11], caida: [46, 72], alfa: [0.07, 0.15], paralaje: 0.24 },
+    ];
+    const DIRECCIONES = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    let ancho = 0;
+    let alto = 0;
+    let densidad = 1;
+    let capa = null;
+    let pistas = [];
+    let copos = [];
+    let destellos = [];
+    let vivas = [];
+    let viento = 0;
+    let fluido = true;
+    let muestras = 0;
+    let acumulado = 0;
+
+    const copo = (nivel, arriba) => ({
+      nivel,
+      x: azar(0, ancho),
+      y: arriba ? -14 : azar(0, alto),
+      radio: azar(...nivel.radio),
+      caida: azar(...nivel.caida),
+      alfa: azar(...nivel.alfa),
+      fase: azar(0, VUELTA),
+    });
+
+    const trazar = () => {
+      const paso = 36;
+      const cantidad = Math.round(limitar((ancho * alto) / 70000, 7, 22));
+      pistas = [];
+      for (let n = 0; n < cantidad; n++) {
+        let x = Math.round(azar(0, ancho) / paso) * paso;
+        let y = Math.round(azar(0, alto) / paso) * paso;
+        let direccion = ((Math.random() * 4) | 0) * 2;
+        const puntos = [[x, y]];
+        const tramos = 3 + ((Math.random() * 4) | 0);
+        for (let t = 0; t < tramos; t++) {
+          const recto = direccion % 2 === 0;
+          const largo = (recto ? 3 + ((Math.random() * 6) | 0) : 1 + ((Math.random() * 2) | 0)) * paso;
+          x += DIRECCIONES[direccion][0] * largo;
+          y += DIRECCIONES[direccion][1] * largo;
+          puntos.push([x, y]);
+          direccion = (direccion + (Math.random() < 0.5 ? 1 : 7)) % 8;
+        }
+        const largos = [0];
+        for (let i = 1; i < puntos.length; i++) {
+          largos.push(largos[i - 1] + Math.hypot(puntos[i][0] - puntos[i - 1][0], puntos[i][1] - puntos[i - 1][1]));
+        }
+        const total = largos[largos.length - 1];
+        pistas.push({ puntos, largos, total, s: azar(0, total), paso: azar(70, 150), espera: azar(0, 4), color: n % COLORES.length, llego: false });
+      }
+      capa = document.createElement("canvas");
+      capa.width = Math.round(ancho * densidad);
+      capa.height = Math.round(alto * densidad);
+      const pincel = capa.getContext("2d");
+      pincel.scale(densidad, densidad);
+      pincel.lineWidth = 2;
+      pincel.lineJoin = "round";
+      pincel.lineCap = "round";
+      pincel.strokeStyle = "rgba(64, 104, 196, 0.24)";
+      pincel.fillStyle = "#070b18";
+      for (const { puntos } of pistas) {
+        pincel.beginPath();
+        puntos.forEach(([px, py], i) => (i ? pincel.lineTo(px, py) : pincel.moveTo(px, py)));
+        pincel.stroke();
+        for (const [px, py] of [puntos[0], puntos[puntos.length - 1]]) {
+          pincel.beginPath();
+          pincel.arc(px, py, 5, 0, VUELTA);
+          pincel.fill();
+          pincel.stroke();
+        }
+      }
+    };
+
+    const posicion = ({ puntos, largos }, s) => {
+      let i = 1;
+      while (i < largos.length - 1 && largos[i] < s) i++;
+      const f = limitar((s - largos[i - 1]) / (largos[i] - largos[i - 1] || 1), 0, 1);
+      return [puntos[i - 1][0] + (puntos[i][0] - puntos[i - 1][0]) * f, puntos[i - 1][1] + (puntos[i][1] - puntos[i - 1][1]) * f];
+    };
+
+    const pintar = (dt, t) => {
+      if (muestras < 90) {
+        acumulado += dt;
+        if (++muestras === 90 && acumulado / 90 > 0.024) {
+          fluido = false;
+          copos = copos.filter((_, i) => i % 2 === 0);
+        }
+      }
+      ctx.clearRect(0, 0, ancho, alto);
+      if (capa) ctx.drawImage(capa, 0, 0, ancho, alto);
+
+      ctx.globalCompositeOperation = "lighter";
+      for (const pista of pistas) {
+        if (pista.espera > 0) {
+          pista.espera -= dt;
+          continue;
+        }
+        pista.s += pista.paso * dt;
+        if (!pista.llego && pista.s >= pista.total) {
+          pista.llego = true;
+          const [x, y] = pista.puntos[pista.puntos.length - 1];
+          destellos.push({ x, y, vida: 1, color: pista.color });
+        }
+        if (pista.s > pista.total + 60) {
+          pista.s = 0;
+          pista.llego = false;
+          pista.espera = azar(0.6, 5);
+          continue;
+        }
+        ctx.fillStyle = COLORES[pista.color];
+        for (let k = 0; k < 6; k++) {
+          const s = pista.s - k * 9;
+          if (s < 0 || s > pista.total) continue;
+          const [x, y] = posicion(pista, s);
+          ctx.globalAlpha = 0.9 - k * 0.15;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.6 - k * 0.3, 0, VUELTA);
+          ctx.fill();
+          if (!k && fluido) ctx.drawImage(brillos[pista.color], x - 15, y - 15, 30, 30);
+        }
+      }
+      destellos = destellos.filter((destello) => (destello.vida -= dt * 1.6) > 0);
+      ctx.lineWidth = 2;
+      for (const destello of destellos) {
+        ctx.globalAlpha = destello.vida;
+        ctx.strokeStyle = COLORES[destello.color];
+        ctx.beginPath();
+        ctx.arc(destello.x, destello.y, 5 + (1 - destello.vida) * 18, 0, VUELTA);
+        ctx.stroke();
+      }
+      vivas = vivas.filter((chispa) => (chispa.vida -= dt * 1.5) > 0);
+      for (const chispa of vivas) {
+        chispa.vy += 520 * dt;
+        chispa.x += chispa.vx * dt;
+        chispa.y += chispa.vy * dt;
+        ctx.globalAlpha = chispa.vida;
+        ctx.drawImage(brillos[chispa.color], chispa.x - 7, chispa.y - 7, 14, 14);
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#ffffff";
+      viento *= 0.96;
+      for (const c of copos) {
+        c.fase += dt * 0.9;
+        c.y += c.caida * dt;
+        c.x += (Math.sin(c.fase) * 9 + viento * c.nivel.paralaje * 40) * dt;
+        if (c.y > alto + 14) Object.assign(c, copo(c.nivel, true));
+        else if (c.y < -16) c.y += alto + 28;
+        if (c.x < -14) c.x += ancho + 28;
+        else if (c.x > ancho + 14) c.x -= ancho + 28;
+        ctx.globalAlpha = c.alfa;
+        if (c.radio > 4) {
+          ctx.drawImage(bruma, c.x - c.radio, c.y - c.radio, c.radio * 2, c.radio * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.radio, 0, VUELTA);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const ajustar = () => {
+      const cambioAncho = innerWidth !== ancho;
+      const cambioAlto = Math.abs(innerHeight - alto) > 140;
+      ancho = innerWidth;
+      alto = innerHeight;
+      densidad = Math.min(devicePixelRatio || 1, fino ? 2 : 1.5);
+      lienzo.width = Math.round(ancho * densidad);
+      lienzo.height = Math.round(alto * densidad);
+      ctx.setTransform(densidad, 0, 0, densidad, 0, 0);
+      if (cambioAncho || cambioAlto || !capa) {
+        trazar();
+        copos = reducir
+          ? []
+          : CAPAS.flatMap((nivel) =>
+              Array.from({ length: Math.min(nivel.tope, Math.round((ancho * alto) / nivel.por)) }, () => copo(nivel, false))
+            );
+      }
+      if (reducir) ctx.drawImage(capa, 0, 0, ancho, alto);
+    };
+
+    chispas = (x, y, color) => {
+      if (reducir) return;
+      for (let i = 0; i < 18; i++) vivas.push({ x, y, vx: azar(-170, 170), vy: azar(-240, 30), vida: azar(0.5, 1), color });
+    };
+    alDesplazar.push((y, delta) => {
+      for (const c of copos) c.y -= delta * c.nivel.paralaje;
+    });
+    if (fino) addEventListener("pointermove", (evento) => (viento = limitar(viento + evento.movementX * 0.02, -3, 3)), { passive: true });
+    addEventListener("resize", ajustar);
+    ajustar();
+    if (!reducir) activar(pintar);
+  }
+
+  function arbol() {
+    const contenedor = $("#arbol");
+    if (!contenedor) return;
+    const escena = $(".arbol__escena", contenedor);
+    const lienzo = $("#helice", contenedor);
+    let encendido = 0;
+    let impulso = 0;
+    let estallido = [];
+
+    document.addEventListener(
+      "sorteo:listo",
+      () =>
+        setTimeout(
+          () => {
+            contenedor.classList.add("encendido");
+            encendido = performance.now() / 1000;
+          },
+          reducir ? 0 : 250
+        ),
+      { once: true }
+    );
+
+    contenedor.addEventListener("click", (evento) => {
+      contenedor.classList.remove("ola");
+      void contenedor.offsetWidth;
+      contenedor.classList.add("ola");
+      if (reducir || !lienzo) return;
+      impulso = 1;
+      const caja = lienzo.getBoundingClientRect();
+      for (let i = 0; i < 28; i++) {
+        estallido.push({
+          x: evento.clientX - caja.left,
+          y: evento.clientY - caja.top,
+          vx: azar(-170, 170),
+          vy: azar(-240, 40),
+          vida: azar(0.5, 1),
+          tono: (Math.random() * 4) | 0,
+        });
+      }
+    });
+
+    if (fino && !reducir) {
+      const zona = $(".portada");
+      zona.addEventListener("pointermove", (evento) => {
+        const caja = contenedor.getBoundingClientRect();
+        const dx = limitar((evento.clientX - caja.left - caja.width / 2) / innerWidth, -0.5, 0.5);
+        const dy = limitar((evento.clientY - caja.top - caja.height / 2) / innerHeight, -0.5, 0.5);
+        escena.style.setProperty("--ry", `${(dx * 26).toFixed(2)}deg`);
+        escena.style.setProperty("--rx", `${(-dy * 16).toFixed(2)}deg`);
+      });
+      zona.addEventListener("pointerleave", () => {
+        escena.style.setProperty("--rx", "0deg");
+        escena.style.setProperty("--ry", "0deg");
+      });
+    }
+
+    if (!lienzo || reducir) return;
+    const ctx = lienzo.getContext("2d");
+    const TONOS = ["#ff4d5e", "#ffc83d", "#3df2a0", "#5cc8ff", "#fff0c2", "#fff0c2", "#fff0c2"];
+    const brillos = TONOS.map((tono) => brillo(tono, 20));
+    const cantidad = fino ? 150 : 96;
+    const particulas = Array.from({ length: cantidad }, (_, i) => ({
+      u: i / cantidad,
+      fase: azar(0, VUELTA),
+      tono: (Math.random() * TONOS.length) | 0,
+      radio: azar(0.8, 1.9),
+    }));
+    let ancho = 0;
+    let alto = 0;
+    let giro = 0;
+
+    const ajustar = () => {
+      const caja = lienzo.getBoundingClientRect();
+      const densidad = Math.min(devicePixelRatio || 1, 2);
+      ancho = caja.width;
+      alto = caja.height;
+      lienzo.width = Math.round(ancho * densidad);
+      lienzo.height = Math.round(alto * densidad);
+      ctx.setTransform(densidad, 0, 0, densidad, 0, 0);
+    };
+
+    const pintar = (dt, t) => {
+      ctx.clearRect(0, 0, ancho, alto);
+      const escala = ancho / 432;
+      const opacidad = encendido ? limitar((t - encendido - 1.5) / 1.2, 0, 1) : 0;
+      impulso *= 0.965;
+      giro += dt * (0.55 + impulso * 6);
+      ctx.globalCompositeOperation = "lighter";
+      if (opacidad > 0) {
+        for (const p of particulas) {
+          p.u += dt * 0.018;
+          if (p.u > 1) p.u -= 1;
+          const angulo = p.u * 5.5 * VUELTA + giro;
+          const radio = 12 + p.u * 196;
+          const x3 = Math.cos(angulo) * radio;
+          const z3 = Math.sin(angulo) * radio;
+          const perspectiva = 1 / (1 - z3 / 1100);
+          const x = (216 + x3 * perspectiva) * escala;
+          const y = (80 + p.u * 292 + z3 * 0.1) * escala;
+          const frente = z3 > 0;
+          const titilar = 0.55 + 0.45 * Math.sin(t * 3 + p.fase);
+          const lado = p.radio * (frente ? 5.4 : 3.2) * escala * perspectiva * (1 + impulso * 0.7);
+          ctx.globalAlpha = opacidad * titilar * (frente ? 0.95 : 0.3);
+          ctx.drawImage(brillos[p.tono], x - lado, y - lado, lado * 2, lado * 2);
+        }
+      }
+      estallido = estallido.filter((chispa) => (chispa.vida -= dt * 1.4) > 0);
+      for (const chispa of estallido) {
+        chispa.vy += 520 * dt;
+        chispa.x += chispa.vx * dt;
+        chispa.y += chispa.vy * dt;
+        ctx.globalAlpha = chispa.vida;
+        ctx.drawImage(brillos[chispa.tono], chispa.x - 8, chispa.y - 8, 16, 16);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    };
+
+    alVer(
+      contenedor,
+      () => {
+        ajustar();
+        activar(pintar);
+      },
+      () => desactivar(pintar)
+    );
+    addEventListener("resize", ajustar);
+  }
+
+  function cupones() {
+    const zona = $("#cupones");
+    if (!zona) return;
+    const abanico = $(".cupones__abanico", zona);
+    let apuntando = false;
+    const flotar = (dt, t) => {
+      if (apuntando) return;
+      const caja = zona.getBoundingClientRect();
+      const avance = limitar(1 - (caja.top + caja.height / 2) / innerHeight, 0, 1);
+      zona.style.setProperty("--foil", `${(avance * 120 + Math.sin(t * 0.6) * 18).toFixed(1)}%`);
+      zona.style.setProperty("--sx", `${(25 + avance * 50).toFixed(1)}%`);
+    };
+    alVer(
+      zona,
+      () => {
+        zona.classList.add("visible");
+        if (!reducir) activar(flotar);
+      },
+      () => desactivar(flotar),
+      { threshold: 0.25 }
+    );
+    if (!fino || reducir) return;
+    zona.addEventListener("pointermove", (evento) => {
+      apuntando = true;
+      const caja = zona.getBoundingClientRect();
+      const px = (evento.clientX - caja.left) / caja.width;
+      const py = (evento.clientY - caja.top) / caja.height;
+      zona.style.setProperty("--foil", `${(px * 100).toFixed(1)}%`);
+      zona.style.setProperty("--sx", `${(px * 100).toFixed(1)}%`);
+      zona.style.setProperty("--sy", `${(py * 100).toFixed(1)}%`);
+      abanico.style.setProperty("--ry", `${((px - 0.5) * 18).toFixed(2)}deg`);
+      abanico.style.setProperty("--rx", `${((0.5 - py) * 14).toFixed(2)}deg`);
+    });
+    zona.addEventListener("pointerleave", () => {
+      apuntando = false;
+      abanico.style.setProperty("--rx", "0deg");
+      abanico.style.setProperty("--ry", "0deg");
+    });
+  }
+
+  function cinta() {
+    if (reducir) return;
+    const pistas = $$(".cinta__pista");
+    let animaciones = [];
+    let ritmo = 1;
+    const calmar = () => {
+      ritmo += (1 - ritmo) * 0.06;
+      if (!animaciones.length) animaciones = pistas.flatMap((pista) => (pista.getAnimations ? pista.getAnimations() : []));
+      for (const animacion of animaciones) animacion.playbackRate = ritmo;
+      if (Math.abs(ritmo - 1) < 0.02) desactivar(calmar);
+    };
+    alDesplazar.push((y, delta) => {
+      ritmo = Math.max(ritmo, limitar(1 + Math.abs(delta) * 0.12, 1, 7));
+      activar(calmar);
+    });
+  }
+
+  function barra() {
+    const barraFija = $("#barra");
+    const ancla = $(".accion");
+    if (!barraFija || !ancla) return;
+    alVer(
+      ancla,
+      () => barraFija.classList.remove("visible"),
+      (elemento) => barraFija.classList.toggle("visible", elemento.getBoundingClientRect().top < 0)
+    );
+  }
+
+  function progreso() {
+    const linea = $(".progreso");
+    if (!linea) return;
+    const medir = (y) => linea.style.setProperty("--avance", limitar(y / Math.max(1, raiz.scrollHeight - innerHeight), 0, 1).toFixed(4));
+    alDesplazar.push(medir);
+    medir(scrollY);
+  }
+
+  function confeti() {
+    const seccion = $("#ganadores");
+    if (!seccion || seccion.hidden || reducir) return;
+    alVer(
+      seccion,
+      (elemento, observador) => {
+        observador.unobserve(elemento);
+        const lienzo = document.createElement("canvas");
+        const densidad = Math.min(devicePixelRatio || 1, 2);
+        const ancho = innerWidth;
+        const alto = innerHeight;
+        Object.assign(lienzo.style, { position: "fixed", inset: "0", width: "100%", height: "100%", zIndex: "25", pointerEvents: "none" });
+        lienzo.width = Math.round(ancho * densidad);
+        lienzo.height = Math.round(alto * densidad);
+        document.body.append(lienzo);
+        const ctx = lienzo.getContext("2d");
+        ctx.scale(densidad, densidad);
+        const tonos = [...COLORES, "#ffffff"];
+        const piezas = Array.from({ length: 140 }, () => ({
+          x: ancho / 2 + azar(-60, 60),
+          y: alto * 0.6,
+          vx: azar(-520, 520),
+          vy: azar(-1000, -320),
+          giro: azar(0, VUELTA),
+          vuelta: azar(-9, 9),
+          ancho: azar(6, 12),
+          alto: azar(8, 16),
+          color: tonos[(Math.random() * tonos.length) | 0],
+        }));
+        let vida = 0;
+        const caer = (dt) => {
+          vida += dt;
+          ctx.clearRect(0, 0, ancho, alto);
+          ctx.globalAlpha = limitar(3.2 - vida, 0, 1);
+          for (const pieza of piezas) {
+            pieza.vy += 1500 * dt;
+            pieza.vx *= 0.992;
+            pieza.x += pieza.vx * dt;
+            pieza.y += pieza.vy * dt;
+            pieza.giro += pieza.vuelta * dt;
+            ctx.save();
+            ctx.translate(pieza.x, pieza.y);
+            ctx.rotate(pieza.giro);
+            ctx.fillStyle = pieza.color;
+            ctx.fillRect(-pieza.ancho / 2, -pieza.alto / 2, pieza.ancho, pieza.alto * Math.abs(Math.cos(pieza.giro * 1.3)) + 1);
+            ctx.restore();
+          }
+          if (vida > 3.4) {
+            desactivar(caer);
+            lienzo.remove();
+          }
+        };
+        activar(caer);
+      },
+      null,
+      { threshold: 0.3 }
+    );
+  }
+})();
