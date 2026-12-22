@@ -14,7 +14,9 @@ const CLAVE_SESION = "sorteo-admin";
 const PAGINA = 1000;
 const NOMBRES_ESTADO = { pendiente: "Pendiente", valido: "Válido", descalificado: "Descalificado" };
 
-let sesion = JSON.parse(sessionStorage.getItem(CLAVE_SESION) || "null");
+const leerSesion = () => JSON.parse(localStorage.getItem(CLAVE_SESION) || "null");
+
+let sesion = leerSesion();
 let datos = null;
 let desfase = 0;
 let ocupado = false;
@@ -27,7 +29,7 @@ const avisar = (texto = "") => {
 const mostrarAcceso = (texto) => {
   sesion = null;
   datos = null;
-  sessionStorage.removeItem(CLAVE_SESION);
+  localStorage.removeItem(CLAVE_SESION);
   $("#panel").hidden = $("#salir").hidden = true;
   $("#acceso").hidden = false;
   avisar(texto);
@@ -53,17 +55,20 @@ const pedir = async (ruta, { cuerpo, token } = {}) => {
 const autenticar = async (tipo, cuerpo) => {
   const r = await pedir(`/auth/v1/token?grant_type=${tipo}`, { cuerpo });
   sesion = { token: r.access_token, renovar: r.refresh_token, vence: Date.now() + r.expires_in * 1000 };
-  sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
 };
 
 let renovacion = null;
 const api = async (ruta, cuerpo) => {
+  // Otra pestaña pudo renovar o cerrar la sesión.
+  sesion = leerSesion();
+  if (!sesion) throw Object.assign(new Error("Sesión cerrada"), { codigo: 401 });
   if (Date.now() > sesion.vence - 60000) {
     renovacion ??= autenticar("refresh_token", { refresh_token: sesion.renovar }).finally(() => (renovacion = null));
     try {
       await renovacion;
     } catch (error) {
-      if (error.codigo) error.codigo = 401;
+      if ([400, 403].includes(error.codigo)) error.codigo = 401;
       throw error;
     }
   }
@@ -249,7 +254,6 @@ const cargar = async () => {
     if (cambio || document.querySelector("#inscritos button:disabled")) pintar();
     else pintarInicio();
   } catch (error) {
-    if (!sesion) return;
     if (error.codigo === 401) mostrarAcceso("Tu sesión terminó. Entra de nuevo.");
     else avisar(`No se pudo actualizar: ${error.message}`);
   }
@@ -259,7 +263,8 @@ const abrir = async () => {
   try {
     if (!(await rpc("es_admin"))) return mostrarAcceso("Esta cuenta no es de un administrador.");
   } catch (error) {
-    return mostrarAcceso(error.codigo === 401 ? "Tu sesión terminó. Entra de nuevo." : `No se pudo entrar: ${error.message}`);
+    if (error.codigo === 401) return mostrarAcceso("Tu sesión terminó. Entra de nuevo.");
+    return avisar("No se pudo conectar. Revisa tu internet y recarga la página.");
   }
   $("#acceso").hidden = true;
   $("#panel").hidden = $("#salir").hidden = false;
