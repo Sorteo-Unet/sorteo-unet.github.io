@@ -1,9 +1,3 @@
-@property --giro {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 :root {
   --fondo: #070c2b;
   --fondo-2: #070c2b;
@@ -255,62 +249,6 @@ main,
   height: 104px;
   overflow: hidden;
   pointer-events: none;
-}
-
-.guirnalda svg {
-  display: block;
-  width: 100%;
-  height: 72px;
-  overflow: visible;
-}
-
-.guirnalda__cable {
-  fill: none;
-  stroke: #5c78ff;
-  stroke-width: 2.5;
-}
-
-.guirnalda__base {
-  fill: #5c78ff;
-}
-
-.bombillo {
-  cursor: pointer;
-  pointer-events: auto;
-  transition: opacity 0.4s ease;
-}
-
-.bombillo__luz {
-  animation: parpadeo 2.2s ease-in-out infinite;
-  animation-delay: var(--d, 0s);
-}
-
-.bombillo.apagado {
-  opacity: 0.16;
-}
-
-.bombillo.apagado .bombillo__luz {
-  animation: none;
-}
-
-[data-modo="ola"] .bombillo__luz {
-  animation-duration: 1.2s;
-  animation-delay: calc(var(--n) * 0.09s);
-}
-
-[data-modo="alterno"] .bombillo__luz {
-  animation-duration: 1.4s;
-  animation-delay: calc(var(--par) * 0.7s);
-}
-
-.aviso {
-  position: relative;
-  z-index: 1;
-  margin: 84px auto 0;
-  padding: 14px 18px;
-  border: 1px solid var(--rojo);
-  border-radius: var(--radio-m);
-  background: rgba(255, 77, 94, 0.12);
 }
 
 .cabecera {
@@ -641,20 +579,6 @@ main,
   -webkit-tap-highlight-color: transparent;
 }
 
-.boton::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--giro), transparent 0 58%, #ffffff 72%, #fff 79%, #35e6b4 86%, transparent 96%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: girar-borde 3.2s linear infinite;
-  pointer-events: none;
-}
-
 .boton::after {
   content: "";
   position: absolute;
@@ -680,11 +604,6 @@ main,
   box-shadow: inset 0 0 0 1px var(--linea-fuerte);
   color: #ffffff;
   cursor: default;
-}
-
-.boton[aria-disabled="true"]::before {
-  animation-duration: 6s;
-  opacity: 0.55;
 }
 
 .boton[aria-disabled="true"]::after,
@@ -1757,12 +1676,6 @@ h3 {
 @keyframes girar {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes girar-borde {
-  to {
-    --giro: 360deg;
   }
 }
 

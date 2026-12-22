@@ -13,6 +13,9 @@ export const crearRitmo = (reloj = false) => {
   let previo = 0;
   let meta = 0;
   let atrasos = 0;
+  let ahorra = false;
+  let puntuales = 0;
+  let intentos = 3;
 
   const girar = (marca) => {
     let t = marca;
@@ -21,15 +24,31 @@ export const crearRitmo = (reloj = false) => {
       meta += paso;
       if (meta < ahora - paso) {
         meta = ahora;
-        // Si el equipo no da para 120, baja a 60.
+        puntuales = 0;
+        // Si el equipo no da para 120, baja a 60 y más tarde lo vuelve a intentar.
         if (++atrasos > 90) paso = LENTO;
-      } else atrasos = Math.max(0, atrasos - 0.25);
+      } else {
+        atrasos = Math.max(0, atrasos - 0.25);
+        if (paso === LENTO && !ahorra && ++puntuales > 900 && intentos > 0) {
+          paso = RAPIDO;
+          intentos--;
+          puntuales = 0;
+        }
+      }
       t = meta;
       turno = setTimeout(girar, Math.max(0, meta - performance.now()));
     } else turno = requestAnimationFrame(girar);
     const dt = Math.min(50, Math.max(0, t - previo)) / 1000;
     previo = t;
-    for (const cuadro of cuadros) cuadro(dt, t / 1000);
+    for (const cuadro of cuadros) {
+      try {
+        cuadro(dt, t / 1000);
+      } catch (error) {
+        // Un dibujo que falla se retira; los demás siguen.
+        cuadros.delete(cuadro);
+        console.error(error);
+      }
+    }
   };
 
   return {
@@ -46,6 +65,7 @@ export const crearRitmo = (reloj = false) => {
     // Acerca el reloj al refresco de la pantalla, para que cada cuadro caiga justo después de uno.
     sincronizar({ refresco, ahorro }) {
       if (!reloj) return;
+      ahorra = ahorro;
       if (ahorro) paso = LENTO;
       const objetivo = refresco + HOLGURA - performance.timeOrigin;
       let desvio = (meta - objetivo) % RAPIDO;

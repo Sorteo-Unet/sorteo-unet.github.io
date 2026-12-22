@@ -1,4 +1,4 @@
-import { montar } from "./lienzos.js?v=18";
+import { montar } from "./lienzos.js?v=19";
 
 // Árbol de la portada: prepara el lienzo, la placa y el chip, y le avisa al motor de los toques y del scroll.
 const caja = document.querySelector("#arbol");
@@ -100,9 +100,11 @@ function plantar(caja) {
   const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const lienzo = caja.querySelector("canvas");
   // Sin WebGL queda una foto del mismo árbol.
-  const pedir = montar("arbol", lienzo, { detalle: innerWidth < 760 ? 0.66 : 1, quieto }, () => {
-    const foto = Object.assign(new Image(), { src: new URL("../img/arbol.webp", import.meta.url).href, alt: "" });
-    caja.replaceChildren(foto);
+  const pedir = montar("arbol", lienzo, { detalle: innerWidth < 760 ? 0.66 : 1, quieto }, {
+    alFallar() {
+      const foto = Object.assign(new Image(), { src: new URL("../img/arbol.webp", import.meta.url).href, alt: "" });
+      caja.replaceChildren(foto);
+    },
   });
 
   const medir = () => pedir("medir", { densidad: Math.min(2, devicePixelRatio || 1), ancho: lienzo.offsetWidth, alto: lienzo.offsetHeight });
@@ -113,7 +115,7 @@ function plantar(caja) {
     pedir("telas", { placa, chip });
   });
   if (quieto) return;
-  new IntersectionObserver(([{ isIntersecting }]) => pedir("ver", isIntersecting)).observe(lienzo);
+  new IntersectionObserver(([{ isIntersecting }]) => pedir("ver", isIntersecting)).observe(caja);
 
   // Un toque: ola de luz en el árbol y la animación de «¡Feliz Navidad!» (la lanza efectos.js).
   const celebrar = (x, y) => {

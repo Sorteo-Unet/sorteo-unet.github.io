@@ -668,7 +668,7 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar) => {
     telas({ placa, chip }) {
       telas = [placa, chip];
       telas.forEach((imagen, unidad) => tela(unidad, imagen));
-      if (quieto) pintar();
+      pintar();
     },
     tocar() {
       ola = -0.18;

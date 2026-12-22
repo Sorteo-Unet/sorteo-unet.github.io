@@ -1,5 +1,5 @@
 // Giro de practica: la misma escena del sorteo real, con premios en broma.
-import { presentar } from "./escena.js?v=14";
+import { presentar } from "./escena.js?v=19";
 
 const boton = document.getElementById("practicar");
 const sale = document.getElementById("practica-sale");
@@ -27,7 +27,7 @@ boton.addEventListener("click", async () => {
   sale.textContent = "";
   if (!document.documentElement.classList.contains("quieto")) {
     boton.disabled = true;
-    const { left, top, width, height } = document.querySelector(".ruleta__disco").ownerSVGElement.getBoundingClientRect();
+    const { left, top, width, height } = document.querySelector(".vivo__ruleta").getBoundingClientRect();
     await presentar({
       puesto: 1,
       total: 1,

@@ -1,5 +1,5 @@
-import { crearRitmo } from "./ritmo.js?v=18";
-import { motores } from "./motores.js?v=18";
+import { crearRitmo } from "./ritmo.js?v=19";
+import { motores } from "./motores.js?v=19";
 
 const piezas = new Map();
 let ritmo = null;
@@ -10,7 +10,7 @@ onmessage = ({ data: { id, motor, lienzo, datos, reloj, pausa, orden, valores } 
     ritmo ??= crearRitmo(reloj);
     const pieza = { visible: false, pausa, cuadro: null };
     try {
-      pieza.motor = motores[motor](lienzo, datos, (cuadro) => (pieza.cuadro = cuadro));
+      pieza.motor = motores[motor](lienzo, datos, (cuadro) => (pieza.cuadro = cuadro), (dato) => postMessage({ id, dato }));
       piezas.set(id, pieza);
     } catch (error) {
       postMessage({ falla: id, motivo: String(error) });
@@ -21,6 +21,10 @@ onmessage = ({ data: { id, motor, lienzo, datos, reloj, pausa, orden, valores } 
   if (!pieza) return;
   if (orden === "ver") pieza.visible = valores[0];
   else if (orden === "pausa") pieza.pausa = valores[0];
-  else return pieza.motor[orden]?.(...valores);
+  else if (orden === "quitar") {
+    pieza.visible = false;
+    piezas.delete(id);
+    pieza.motor.quitar?.();
+  } else return pieza.motor[orden]?.(...valores);
   if (pieza.cuadro) ritmo.poner(pieza.cuadro, pieza.visible && !pieza.pausa);
 };

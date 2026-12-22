@@ -1,8 +1,8 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, presentar } from "./escena.js?v=14";
+import { alternarSonido, presentar } from "./escena.js?v=19";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=14").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=19").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;
@@ -99,7 +99,7 @@ const rotular = (gajo, ganador) => {
 
 const girarHasta = async (ganador, puesto) => {
   const gajo = azar(GAJOS);
-  const { left, top, width, height } = disco.ownerSVGElement.getBoundingClientRect();
+  const { left, top, width, height } = disco.closest(".vivo__ruleta").getBoundingClientRect();
   const aLaVista = top + height > 0 && top < innerHeight;
   const completa = top >= 0 && top + height <= innerHeight;
   const escena = presentar({

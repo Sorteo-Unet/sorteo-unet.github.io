@@ -1,15 +1,23 @@
-import { crearRitmo, medirRefresco } from "./ritmo.js?v=18";
+import { crearRitmo, medirRefresco } from "./ritmo.js?v=19";
 
 // Reparte los lienzos animados: cada uno se dibuja en un hilo aparte (hilo.js) y, si el navegador no puede, en la página.
 const SAFARI = "GestureEvent" in window;
-const piezas = [];
+// Safari no dice a cuántos refresca la pantalla. Las de 120 son todas de alto rango dinámico; en las demás basta con 60.
+const RAPIDA = matchMedia("(dynamic-range: high)").matches;
+const RECORDADAS = ["medir", "ver", "telas", "imagenes"];
+const piezas = new Map();
+let serie = 0;
 let aparte = "OffscreenCanvas" in window && "transferControlToOffscreen" in HTMLCanvasElement.prototype;
 let hilo = null;
 let ritmo = null;
-let pausa = false;
+let enEscena = false;
+
+// Todo se detiene con la pestaña oculta y, salvo la propia escena del ganador, mientras ella ocupa la pantalla.
+const detenida = ({ siempre }) => document.hidden || (enEscena && !siempre);
 
 const enLaPagina = async (pieza) => {
-  const { motores } = await import("./motores.js?v=18");
+  const { motores } = await import("./motores.js?v=19");
+  if (!piezas.has(pieza?.id)) return;
   if (pieza.transferido) {
     const copia = pieza.lienzo.cloneNode();
     pieza.lienzo.replaceWith(copia);
@@ -17,61 +25,67 @@ const enLaPagina = async (pieza) => {
   }
   let cuadro = null;
   let visible = false;
-  ritmo ??= crearRitmo();
   let motor;
+  ritmo ??= crearRitmo();
   try {
-    motor = motores[pieza.motor](pieza.lienzo, pieza.datos, (pintar) => (cuadro = pintar));
+    motor = motores[pieza.motor](pieza.lienzo, pieza.datos, (pintar) => (cuadro = pintar), (dato) => pieza.alAvisar?.(dato));
   } catch (error) {
     pieza.enviar = null;
     return pieza.alFallar?.(error);
   }
   pieza.enviar = (orden, ...valores) => {
     if (orden === "ver") visible = valores[0];
+    else if (orden === "quitar") visible = false;
     else if (orden !== "pausa") return motor[orden]?.(...valores);
-    if (cuadro) ritmo.poner(cuadro, visible && !pausa);
+    if (cuadro) ritmo.poner(cuadro, visible && !detenida(pieza));
   };
   pieza.estado.forEach((valores, orden) => pieza.enviar(orden, ...valores));
 };
 
 const abrirHilo = () => {
-  hilo = new Worker(new URL("./hilo.js?v=18", import.meta.url), { type: "module" });
-  hilo.onmessage = ({ data: { falla } }) => enLaPagina(piezas[falla]);
+  hilo = new Worker(new URL("./hilo.js?v=19", import.meta.url), { type: "module" });
+  hilo.onmessage = ({ data: { id, falla, dato } }) => {
+    if (falla) enLaPagina(piezas.get(falla));
+    else piezas.get(id)?.alAvisar?.(dato);
+  };
   hilo.onerror = () => {
     if (!aparte) return;
     aparte = false;
     hilo.terminate();
-    piezas.forEach(enLaPagina);
+    piezas.forEach((pieza) => pieza.transferido && enLaPagina(pieza));
   };
-  if (!SAFARI) return;
+  if (!SAFARI || !RAPIDA) return;
   const sincronizar = () => aparte && !document.hidden && medirRefresco((refresco) => hilo.postMessage({ orden: "refresco", valores: [refresco] }));
   sincronizar();
   setInterval(sincronizar, 1500);
 };
 
-// Devuelve la función para darle órdenes al motor. "medir", "ver" y "telas" se recuerdan por si hay que empezar de nuevo.
-export const montar = (motor, lienzo, datos = {}, alFallar = null) => {
-  const id = piezas.length;
-  const pieza = { motor, lienzo, datos, alFallar, transferido: false, enviar: null, estado: new Map() };
-  piezas.push(pieza);
-  if (aparte) {
+// Devuelve la función para darle órdenes al motor. Las de RECORDADAS se repiten si hay que empezar de nuevo.
+//   alAvisar: recibe lo que el motor quiera contar.   alFallar: el motor no pudo arrancar en ningún lado.
+//   siempre: no se detiene con la escena del ganador.   enPagina: no usar el hilo.
+export const montar = (motor, lienzo, datos = {}, { alAvisar, alFallar, siempre = false, enPagina = false } = {}) => {
+  const id = ++serie;
+  const pieza = { id, motor, lienzo, datos, alAvisar, alFallar, siempre, transferido: false, enviar: null, estado: new Map() };
+  piezas.set(id, pieza);
+  if (aparte && !enPagina) {
     if (!hilo) abrirHilo();
     const fuera = lienzo.transferControlToOffscreen();
     pieza.transferido = true;
     pieza.enviar = (orden, ...valores) => hilo.postMessage({ id, orden, valores });
-    hilo.postMessage({ id, motor, lienzo: fuera, datos, reloj: SAFARI, pausa }, [fuera]);
+    hilo.postMessage({ id, motor, lienzo: fuera, datos, reloj: SAFARI && RAPIDA, pausa: detenida(pieza) }, [fuera]);
   } else enLaPagina(pieza);
   return (orden, ...valores) => {
-    if (["medir", "ver", "telas"].includes(orden)) pieza.estado.set(orden, valores);
+    if (RECORDADAS.includes(orden)) pieza.estado.set(orden, valores);
     pieza.enviar?.(orden, ...valores);
+    if (orden === "quitar") piezas.delete(id);
   };
 };
 
-// Todo se detiene con la pestaña oculta y mientras la escena del ganador ocupa la pantalla.
-const revisar = () => {
-  const ahora = document.hidden || Boolean(document.querySelector(".escena"));
-  if (ahora === pausa) return;
-  pausa = ahora;
-  piezas.forEach((pieza) => pieza.enviar?.("pausa", pausa));
-};
-document.addEventListener("visibilitychange", revisar);
-new MutationObserver(revisar).observe(document.body, { childList: true });
+const avisarPausa = () => piezas.forEach((pieza) => pieza.enviar?.("pausa", detenida(pieza)));
+document.addEventListener("visibilitychange", avisarPausa);
+new MutationObserver(() => {
+  const ahora = Boolean(document.querySelector(".escena"));
+  if (ahora === enEscena) return;
+  enEscena = ahora;
+  avisarPausa();
+}).observe(document.body, { childList: true });

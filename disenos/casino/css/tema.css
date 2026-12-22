@@ -80,15 +80,6 @@ body {
   pointer-events: none;
 }
 
-.vida {
-  position: fixed;
-  inset: 0;
-  z-index: 19;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 .red {
   position: absolute;
   top: 0;
@@ -313,9 +304,29 @@ h2,
   color: var(--tinta);
 }
 
-.boton::before {
-  background: conic-gradient(from var(--giro), #0000 0 62%, #fff 80%, #0000 96%);
+/* Luz que recorre el borde: gira una hoja con degradado y la mascara deja ver solo el contorno */
+.boton__borde {
+  position: absolute;
+  inset: 0;
   padding: 3px;
+  border-radius: inherit;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.boton__borde i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  margin: -60% 0 0 -60%;
+  background: conic-gradient(#0000 0 62%, #fff 80%, #0000 96%);
+  animation: girar 3.2s linear infinite;
+  will-change: transform;
 }
 
 .boton[aria-disabled="true"] {
@@ -496,8 +507,33 @@ h2,
 }
 
 .cupon__brillo {
-  background-image: linear-gradient(112deg, #0000 34%, rgb(53 230 180 / 0.75) 48%, rgb(22 55 238 / 0.35) 58%, #0000 70%);
-  mix-blend-mode: multiply;
+  overflow: hidden;
+  background: none;
+  mix-blend-mode: normal;
+}
+
+.cupon__brillo::before {
+  content: "";
+  position: absolute;
+  inset: 0 -60%;
+  background: linear-gradient(112deg, #0000 36%, rgb(53 230 180 / 0.55) 48%, rgb(22 55 238 / 0.3) 57%, #0000 68%);
+  translate: calc(var(--foil, 0) * 34%) 0;
+  transition: translate 0.35s var(--salida);
+  animation: reflejo 5.2s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.cupon::after {
+  display: none;
+}
+
+@keyframes reflejo {
+  from {
+    transform: translateX(-26%);
+  }
+  to {
+    transform: translateX(26%);
+  }
 }
 
 .cupon__logo {
@@ -712,6 +748,49 @@ h2,
 .fuegos-saludo {
   font-stretch: 84%;
   text-shadow: none;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.6s var(--salida);
+}
+
+.fuegos-saludo.sale {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+.fuegos-saludo p {
+  margin: 0;
+}
+
+.fuegos-saludo span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.fuegos-saludo b {
+  display: inline-block;
+  font-weight: inherit;
+  opacity: 0;
+}
+
+.fuegos-saludo span:nth-of-type(2) b {
+  color: var(--menta);
+}
+
+.fuegos-saludo.visible b {
+  animation: saludo-letra 0.75s var(--resorte) both;
+  animation-delay: calc(var(--i) * 38ms);
+}
+
+@keyframes saludo-letra {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.5) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (min-width: 760px) {
@@ -777,8 +856,21 @@ h2,
   width: min(94vw, 560px);
 }
 
-.vivo__ruleta svg {
+.ruleta__capas {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.vivo__ruleta .ruleta__capas svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+}
+
+.ruleta__disco,
+.ruleta__led {
+  will-change: transform, opacity;
 }
 
 @media (min-width: 760px) {
@@ -810,8 +902,67 @@ body[data-sorteo="iniciado"] .ruleta__numeros {
   fill: #ffd76a;
 }
 
+.ruleta__disco {
+  transform-box: border-box;
+  transform-origin: 50% 50%;
+}
+
 .ruleta__puntero {
+  position: absolute;
+  top: 0.35%;
+  left: 44.84%;
+  width: 10.33%;
+  height: 17.48%;
+  transform-box: border-box;
   transform-origin: 50% 27%;
+  will-change: transform;
+}
+
+/* Lo que sigue al scroll se mueve con transiciones cortas: asi va a la frecuencia de la pantalla */
+.guirnalda canvas {
+  display: block;
+  width: 100%;
+  height: 104px;
+}
+
+.foco {
+  inset: 0 auto auto 0;
+  width: 1040px;
+  height: 1040px;
+  margin: -520px 0 0 -520px;
+  background: radial-gradient(closest-side, rgb(157 180 255 / 0.13), #0000 62%);
+  transition: opacity 0.6s ease, transform 0.14s linear;
+  will-change: transform;
+}
+
+.js [data-scrub] {
+  transition: transform 0.2s var(--salida), opacity 0.2s linear;
+}
+
+.js .seccion__cabeza[data-scrub] h2 {
+  transition: scale 0.2s var(--salida);
+}
+
+.js .portada__texto {
+  transition: transform 0.2s var(--salida), opacity 0.2s linear;
+}
+
+.cupon {
+  transition: transform 0.24s var(--salida), opacity 0.24s linear;
+}
+
+.riel__luz,
+.riel__punta {
+  transition: transform 0.12s linear;
+}
+
+.fuegos-lienzo {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* Pistas para lanzar fuegos artificiales en telefonos */

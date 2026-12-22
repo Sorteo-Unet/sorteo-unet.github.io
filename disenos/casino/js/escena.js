@@ -1,4 +1,4 @@
-import { probar, programar } from "./sonido.js?v=14";
+import { probar, programar } from "./sonido.js?v=19";
 
 const VUELTA = Math.PI * 2;
 const GAJOS = 24;
