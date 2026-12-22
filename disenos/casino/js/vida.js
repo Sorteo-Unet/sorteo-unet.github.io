@@ -1,7 +1,10 @@
 // Efectos de la propuesta: red neuronal, fuegos, nieve y movimiento con el scroll.
 const $ = (selector) => document.querySelector(selector);
 const quieto = document.documentElement.classList.contains("quieto");
-const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
+// Algunos telefonos dicen tener mouse: por eso tambien cuenta una pantalla tactil pequena.
+const telefono = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600;
+const fino = !telefono && matchMedia("(hover: hover) and (pointer: fine)").matches;
+document.documentElement.classList.toggle("tactil", !fino);
 const azar = (min, max) => min + Math.random() * (max - min);
 const limitar = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
 const uno = (lista) => lista[Math.floor(Math.random() * lista.length)];

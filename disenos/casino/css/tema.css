@@ -753,44 +753,42 @@ html {
   display: none;
 }
 
-@media not all and (hover: hover) and (pointer: fine) {
-  .js:not(.quieto) .pista-toques {
-    display: block;
-    max-width: 26ch;
-    margin: 14px auto 0;
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: center;
-  }
+.tactil:not(.quieto) .pista-toques {
+  display: block;
+  max-width: 26ch;
+  margin: 14px auto 0;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
 
-  .js:not(.quieto) .aviso-toques {
-    position: fixed;
-    bottom: calc(20px + env(safe-area-inset-bottom));
-    left: 50%;
-    z-index: 21;
-    display: block;
-    width: max-content;
-    max-width: calc(100% - 40px);
-    padding: 12px 18px;
-    border-radius: 8px;
-    background: var(--tinta);
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-align: center;
-    text-wrap: balance;
-    opacity: 0;
-    transform: translate(-50%, 20px);
-    transition: opacity 0.3s, transform 0.3s var(--salida);
-    pointer-events: none;
-  }
+.tactil:not(.quieto) .aviso-toques {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 21;
+  display: block;
+  width: max-content;
+  max-width: calc(100% - 40px);
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: opacity 0.3s, transform 0.3s var(--salida);
+  pointer-events: none;
+}
 
-  .js:not(.quieto) .barra.visible ~ .aviso-toques {
-    bottom: calc(92px + env(safe-area-inset-bottom));
-  }
+.tactil:not(.quieto) .barra.visible ~ .aviso-toques {
+  bottom: calc(92px + env(safe-area-inset-bottom));
+}
 
-  .js:not(.quieto) .aviso-toques.visible {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+.tactil:not(.quieto) .aviso-toques.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
