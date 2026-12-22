@@ -50,7 +50,20 @@ body {
 #en-vivo {
   position: relative;
   isolation: isolate;
-  border-image: conic-gradient(var(--zona) 0 0) fill 0 / 0 / 0 100vmax;
+}
+
+/* Fondo de la zona, de lado a lado. Safari no pinta aqui un border-image. */
+#como-participar::after,
+#bases::after,
+#en-vivo::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  z-index: -2;
+  width: 100vw;
+  margin-left: -50vw;
+  background: var(--zona);
+  pointer-events: none;
 }
 
 /* Nieve acumulada sobre el borde de las secciones blancas */
