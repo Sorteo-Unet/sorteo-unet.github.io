@@ -778,14 +778,12 @@
     if (!contenedor) return;
     const escena = $(".arbol__escena", contenedor);
     const lienzo = $("#helice", contenedor);
-    const pista = $(".arbol__pista");
     const lanzarFuegos = fuegos();
     const encendido = performance.now() / 1000 + 0.45;
     let impulso = 0;
     let estallido = [];
     let toques = 0;
     let ultimoToque = 0;
-    let relojPista = 0;
     let aLaVista = false;
 
     contenedor.addEventListener("click", (evento) => {
@@ -797,18 +795,7 @@
       void contenedor.offsetWidth;
       contenedor.classList.add("ola");
 
-      const disparo = toques >= 6 && lanzarFuegos();
-      if (disparo) toques = 0;
-      if (pista) {
-        clearTimeout(relojPista);
-        if (disparo) pista.textContent = "¡Fuegos artificiales!";
-        else if (toques >= 2) pista.textContent = `Más rápido ×${toques}`;
-        pista.classList.toggle("combo", disparo || toques >= 2);
-        relojPista = setTimeout(() => {
-          pista.textContent = "Tócalo rápido muchas veces";
-          pista.classList.remove("combo");
-        }, 2600);
-      }
+      if (toques >= 6 && lanzarFuegos()) toques = 0;
 
       if (!lienzo) return;
       impulso = 1;

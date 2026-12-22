@@ -50,3 +50,5 @@ El repositorio es público. No se suben la lista de inscritos, correos, contrase
 ## Créditos
 
 Las fuentes Orbitron e Inter se distribuyen con la licencia SIL Open Font License; los textos están en la carpeta `fuentes/`.
+
+El logo de Devin (`img/devin-logo.svg`) es el archivo oficial publicado por Cognition en https://devin.ai/brand. Se usa sin modificar, solo para indicar que la página fue hecha por Devin.
