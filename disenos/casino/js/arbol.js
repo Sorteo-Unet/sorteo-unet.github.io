@@ -1,4 +1,4 @@
-import { montar } from "./lienzos.js?v=20";
+import { montar } from "./lienzos.js?v=21";
 
 // Árbol de la portada: prepara el lienzo, la placa y el chip, y le avisa al motor de los toques y del scroll.
 const caja = document.querySelector("#arbol");
@@ -107,7 +107,7 @@ function plantar(caja) {
     },
   });
 
-  const medir = () => pedir("medir", { densidad: Math.min(2, devicePixelRatio || 1), ancho: lienzo.offsetWidth, alto: lienzo.offsetHeight });
+  const medir = () => pedir("medir", { densidad: Math.min(1.6, devicePixelRatio || 1), ancho: lienzo.offsetWidth, alto: lienzo.offsetHeight });
   new ResizeObserver(medir).observe(lienzo);
   medir();
   document.fonts.load('900 60px "Anybody"').catch(() => {}).then(async () => {

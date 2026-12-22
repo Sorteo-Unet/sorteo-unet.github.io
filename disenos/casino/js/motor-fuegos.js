@@ -1,4 +1,4 @@
-import { azar, brillo, encuadrar, limitar, uno, VUELTA } from "./trazo.js?v=20";
+import { azar, brillo, encuadrar, limitar, uno, VUELTA } from "./trazo.js?v=21";
 
 // Fuegos artificiales: los cohetes que se lanzan con un toque, la fiesta de «¡Feliz Navidad!» y el confeti.
 const PALETAS = [["#9db4ff", "#ffffff"], ["#35e6b4", "#ffffff"], ["#ffffff", "#35e6b4"], ["#ffc85c", "#ffffff"]];
@@ -97,7 +97,8 @@ export const fuegos = (lienzo, { fino }, alPintar, avisar) => {
     fogonazos = fogonazos.filter((f) => (f.vida -= dt * 3.2) > 0);
     for (const f of fogonazos) {
       const lado = f.lado * (1.4 - f.vida);
-      ctx.globalAlpha = f.vida * 0.3;
+      // Se acumula cuadro a cuadro: va según el tiempo para brillar igual a 60 que a 120.
+      ctx.globalAlpha = f.vida * Math.min(1, dt * 12);
       ctx.drawImage(destello, f.x - lado, f.y - lado, lado * 2, lado * 2);
     }
 

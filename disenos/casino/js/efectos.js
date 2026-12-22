@@ -1,6 +1,6 @@
-import { celebrar, confeti as lanzarConfeti } from "./fuegos.js?v=20";
-import { montar } from "./lienzos.js?v=20";
-import { colgar } from "./motor-guirnalda.js?v=20";
+import { celebrar, confeti as lanzarConfeti } from "./fuegos.js?v=21";
+import { montar } from "./lienzos.js?v=21";
+import { colgar } from "./motor-guirnalda.js?v=21";
 
 (() => {
   const raiz = document.documentElement;
@@ -262,7 +262,7 @@ import { colgar } from "./motor-guirnalda.js?v=20";
       if (raiz.clientWidth === ancho) return;
       ancho = raiz.clientWidth;
       ({ focos } = colgar(ancho));
-      pedir("medir", { densidad: Math.min(devicePixelRatio || 1, 2), ancho, alto: 104 });
+      pedir("medir", { densidad: Math.min(devicePixelRatio || 1, 1.5), ancho, alto: 104 });
     };
     medir();
     addEventListener("resize", medir);
