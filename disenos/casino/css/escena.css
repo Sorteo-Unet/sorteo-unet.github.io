@@ -282,6 +282,33 @@
   left: 16px;
 }
 
+/* Aviso bajo el botón cuando el navegador espera un toque para dejar sonar */
+.escena__pide {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  display: none;
+  width: max-content;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #35e6b4;
+  color: #070c2b;
+  font-size: 0.95rem;
+  font-weight: 700;
+  animation: escena-pide 0.4s ease 0.45s backwards;
+}
+
+.escena__boton--sonido[data-estado="espera"] .escena__pide {
+  display: block;
+}
+
+@keyframes escena-pide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
 .escena__boton--sonido[aria-pressed="false"] .escena__ondas {
   display: none;
 }

@@ -1,8 +1,9 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, presentar } from "./escena.js?v=21";
+import { alternarSonido, estadoSonido } from "./altavoz.js?v=22";
+import { presentar } from "./escena.js?v=22";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=21").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=22").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;
@@ -172,10 +173,13 @@ const mostrarSonido = () => {
   sonido.hidden = sinMovimiento || !enEspera || mostrados.size === PUESTOS;
 };
 sonido.addEventListener("click", alternarSonido);
-document.addEventListener("sorteo:sonido", ({ detail: activo }) => {
-  sonido.setAttribute("aria-pressed", String(activo));
-  sonido.lastElementChild.textContent = activo ? "Sonido activado" : "Activar sonido";
-});
+const reflejarSonido = () => {
+  const estado = estadoSonido();
+  sonido.setAttribute("aria-pressed", String(estado === "listo"));
+  sonido.lastElementChild.textContent = { listo: "Sonido activado", espera: "Toca para activar el sonido", apagado: "Activar sonido" }[estado];
+};
+document.addEventListener("sorteo:sonido", reflejarSonido);
+reflejarSonido();
 
 const vigilar = async () => {
   for (;;) {

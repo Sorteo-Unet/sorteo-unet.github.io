@@ -1,7 +1,7 @@
-import { montar } from "./lienzos.js?v=21";
-import { agenda, DURACION, encuadre, GAJOS, marcas, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=21";
-import { probar, programar } from "./sonido.js?v=21";
-import { hojaDe as lienzo, VUELTA } from "./trazo.js?v=21";
+import { montar } from "./lienzos.js?v=22";
+import { agenda, DURACION, encuadre, GAJOS, marcas, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=22";
+import { alternarSonido, estadoSonido, sonar } from "./altavoz.js?v=22";
+import { hojaDe as lienzo, VUELTA } from "./trazo.js?v=22";
 
 // Escena del ganador a pantalla completa. Aquí van los textos, el sonido y las hojas de la rueda;
 // el dibujo lo hace motor-escena.js en un hilo aparte.
@@ -105,39 +105,8 @@ const PLANTILLA = `
 </div>
 <canvas class="escena__frente"></canvas>
 <header class="escena__cabeza"><p></p><ol></ol></header>
-<button class="escena__boton escena__boton--sonido" type="button" aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="escena__ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="escena__tachado" d="m16 9.5 5 5M21 9.5l-5 5"/></svg></button>
+<button class="escena__boton escena__boton--sonido" type="button" data-sonido aria-label="Sonido" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="escena__ondas" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/><path class="escena__tachado" d="m16 9.5 5 5M21 9.5l-5 5"/></svg><span class="escena__pide">Toca para oír</span></button>
 <button class="escena__boton escena__boton--cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
-
-let audio = null;
-let actual = null;
-
-const sonar = () => {
-  const ctx = audio;
-  const escena = actual;
-  if (!ctx) return;
-  // El navegador puede haber pausado el audio (pantalla bloqueada, otra pestaña): se programa al reanudarlo.
-  ctx.resume().then(() => {
-    if (audio !== ctx || actual !== escena) return;
-    if (escena) escena.callar = programar(ctx, escena.plan, ctx.currentTime + 0.05 - (performance.now() - escena.inicio) / 1000);
-    else probar(ctx);
-  });
-};
-
-// Tiene que llamarse desde un toque: los navegadores no dejan sonar nada antes.
-export const alternarSonido = () => {
-  if (audio) {
-    audio.close();
-    audio = null;
-    if (actual) actual.callar = null;
-  } else {
-    const Contexto = window.AudioContext || window.webkitAudioContext;
-    if (!Contexto) return;
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
-    audio = new Contexto();
-    sonar();
-  }
-  document.dispatchEvent(new CustomEvent("sorteo:sonido", { detail: Boolean(audio) }));
-};
 
 const mostrar = ({ puesto, total, nombre, corto, nombres, origen, ensayo = false, practica = "", alCubrir }) =>
   new Promise((resolver) => {
@@ -206,6 +175,7 @@ const mostrar = ({ puesto, total, nombre, corto, nombres, origen, ensayo = false
     let siguiente = 0;
     let ultimo = -1;
 
+    let callar = null;
     const terminar = () => {
       if (cerrada) return;
       cerrada = true;
@@ -216,8 +186,8 @@ const mostrar = ({ puesto, total, nombre, corto, nombres, origen, ensayo = false
       capa.remove();
       atras("quitar");
       frente("quitar");
-      actual?.callar?.();
-      actual = null;
+      callar?.();
+      document.removeEventListener("sorteo:sonido", reflejar);
       enfocado?.focus?.({ preventScroll: true });
       resolver();
     };
@@ -357,7 +327,6 @@ const mostrar = ({ puesto, total, nombre, corto, nombres, origen, ensayo = false
     const arrancar = () => {
       if (inicio !== null || cerrada) return;
       inicio = performance.now();
-      actual = { plan, inicio };
       for (const pedir of [atras, frente]) {
         pedir("empezar", performance.timeOrigin + inicio);
         pedir("ver", true);
@@ -367,16 +336,18 @@ const mostrar = ({ puesto, total, nombre, corto, nombres, origen, ensayo = false
       animar();
       // Si el navegador deja de dibujar, la escena se cierra igual y el ganador queda a la vista.
       limite = setTimeout(terminar, (marcas.fin + 1.5) * 1000);
-      sonar();
+      callar = sonar(plan, inicio);
       cuadro = requestAnimationFrame(paso);
     };
 
-    const reflejar = () => botonSonido.setAttribute("aria-pressed", String(Boolean(audio)));
+    const reflejar = () => {
+      const estado = estadoSonido();
+      botonSonido.dataset.estado = estado;
+      botonSonido.setAttribute("aria-pressed", String(estado === "listo"));
+    };
     reflejar();
-    botonSonido.addEventListener("click", () => {
-      alternarSonido();
-      reflejar();
-    });
+    document.addEventListener("sorteo:sonido", reflejar);
+    botonSonido.addEventListener("click", alternarSonido);
     $(".escena__boton--cerrar").addEventListener("click", terminar);
     addEventListener("resize", ajustar);
     addEventListener("keydown", tecla);

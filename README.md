@@ -47,6 +47,8 @@ Después se sube el `index.html` de la raíz. Ningún diseño se borra al cambia
 
 Abre https://sorteo-unet.github.io/?ensayo en cualquier teléfono. A los 10 segundos gira la ruleta y salen tres ganadores inventados, con la misma animación y el mismo sonido del sorteo real. No usa ni cambia la base de datos.
 
+El sonido viene activado, pero los navegadores no dejan sonar nada hasta que la persona toca la página una vez, en cualquier parte. A quien no la haya tocado le sale el aviso «Toca para oír».
+
 ## Cómo verla antes de publicar
 
 ```

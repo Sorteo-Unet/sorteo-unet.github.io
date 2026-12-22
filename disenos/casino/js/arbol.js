@@ -1,4 +1,4 @@
-import { montar } from "./lienzos.js?v=21";
+import { montar } from "./lienzos.js?v=22";
 
 // Árbol de la portada: prepara el lienzo, la placa y el chip, y le avisa al motor de los toques y del scroll.
 const caja = document.querySelector("#arbol");

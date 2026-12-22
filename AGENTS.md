@@ -14,7 +14,8 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
 - `js/ruleta.js`: consulta a Supabase y, cuando un administrador inicia el sorteo, presenta a cada ganador.
 - `js/escena.js`, `css/escena.css`: animación a pantalla completa del giro y del ganador. `presentar()` calcula el giro completo antes de empezar y resuelve al terminar o al cerrarla.
-- `js/sonido.js`: sonido de esa animación, generado con Web Audio (sin archivos). Solo suena si la persona toca «Activar sonido».
+- `js/sonido.js`: sonido de esa animación, generado con Web Audio (sin archivos).
+- `js/altavoz.js`: cuándo suena. Viene activado; como los navegadores no dejan sonar nada sin un toque, el primero en cualquier parte de la página lo deja listo, y si nadie ha tocado la escena muestra «Toca para oír». Quien lo silencia sigue en silencio hasta recargar.
 - `js/ensayo.js`: sorteo de mentira para `?ensayo`; no toca la base de datos.
 - `css/estilos.css`: estilos, pensados primero para teléfono.
 - `admin.html`, `js/admin.js`, `css/admin.css`: panel privado de los administradores. Entra con usuario de Supabase Auth; los permisos los comprueba la base de datos, no la página.
