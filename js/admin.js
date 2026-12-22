@@ -221,7 +221,7 @@ const pintar = () => {
     ...vigentes.map((giro) => {
       const i = inscritos.find(({ id }) => id === giro.inscrito_id);
       if (!i) return "";
-      const elemento = personaFicha(`${giro.puesto}. ${i.nombre}`, [i.correo, `@${i.instagram}`, `Entre ${giro.participantes} participantes`]);
+      const elemento = personaFicha(`${giro.puesto}. ${i.nombre}`, [i.correo, `@${i.instagram}`, `Entre ${giro.participantes} participantes`, giro.avisado_en ? `Avisado por correo: ${fecha(giro.avisado_en)}` : "Aviso por correo pendiente"]);
       elemento.append(boton("Descalificar", () => descalificar(i)));
       return elemento;
     })
@@ -240,7 +240,7 @@ const cargar = async () => {
     const [estado, inscritos, giros, rechazos] = await Promise.all([
       rpc("estado_sorteo"),
       leerTodo("inscritos?select=id,nombre,correo,carrera,instagram,estado,motivo&order=enviado_en.desc,id"),
-      leerTodo("giros?select=id,puesto,inscrito_id,participantes,anulado_en&order=id"),
+      leerTodo("giros?select=id,puesto,inscrito_id,participantes,anulado_en,avisado_en&order=id"),
       leerTodo("rechazos?select=respuesta_id,nombre,correo,instagram,motivo,enviado_en,creado_en&resuelto_en=is.null&order=creado_en.desc,respuesta_id"),
     ]);
     if (!sesion) return;
