@@ -46,10 +46,6 @@ export const SORTEO = {
       texto: "Se piden nombre completo, correo institucional, carrera y usuario de Instagram, y se usan solo para este sorteo. El nombre de cada participante aparece en la ruleta en vivo, y de los ganadores se publican el nombre y una foto. Los datos se eliminan cuando termina la entrega de los premios."
     },
     {
-      titulo: "Instagram",
-      texto: "Este sorteo no está patrocinado, avalado ni administrado por Instagram, ni asociado a Instagram. Al participar, cada persona libera a Instagram de toda responsabilidad."
-    },
-    {
       titulo: "Contacto",
       texto: "Para dudas o reclamos escribe por WhatsApp al {contacto}."
     }
