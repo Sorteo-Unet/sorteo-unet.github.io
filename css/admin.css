@@ -1,0 +1,200 @@
+.admin main {
+  padding-block: 32px 80px;
+}
+
+.admin h1,
+.admin h2 {
+  font-family: var(--titular);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.admin h1 {
+  font-size: 2.5rem;
+}
+
+.admin h2 {
+  font-size: 1.5rem;
+}
+
+.admin section,
+.cifras {
+  margin-top: 28px;
+}
+
+.admin__cabeza,
+.inicio,
+.filtros,
+.persona,
+.dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin__cabeza,
+.inicio,
+.persona {
+  justify-content: space-between;
+}
+
+.admin .tarjeta {
+  padding: 24px;
+}
+
+.admin input,
+.admin select {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-s);
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+
+.acceso {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  margin: 40px auto;
+}
+
+.acceso .accion {
+  margin-top: 10px;
+}
+
+.accion {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-s);
+  background: transparent;
+  color: var(--texto);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.accion--fuerte,
+.accion--sorteo {
+  border-color: transparent;
+  background: var(--verde);
+  color: #04130c;
+}
+
+.accion--sorteo {
+  min-height: 60px;
+  padding-inline: 32px;
+  font-size: 1.25rem;
+}
+
+.accion:disabled {
+  background: var(--superficie-1);
+  color: var(--tenue);
+  cursor: not-allowed;
+}
+
+.aviso {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--oro);
+  border-radius: var(--radio-s);
+  background: var(--superficie-1);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.cifras div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 14px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-m);
+}
+
+.cifras dt {
+  color: var(--tenue);
+}
+
+.cifras dd {
+  font-family: var(--titular);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.filtros h2 {
+  margin-right: auto;
+}
+
+.lista,
+.premiados {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.persona {
+  padding: 14px 18px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-m);
+  background: var(--superficie-2);
+}
+
+.premiados .persona {
+  border-color: var(--oro);
+}
+
+.persona__datos {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.persona__datos p {
+  color: var(--tenue);
+  font-size: 0.9375rem;
+}
+
+.persona__estado {
+  color: var(--oro);
+  font-weight: 700;
+}
+
+.persona[data-estado="valido"] .persona__estado {
+  color: var(--verde);
+}
+
+.persona[data-estado="descalificado"] .persona__estado {
+  color: var(--rojo);
+}
+
+.dialogo {
+  width: min(460px, 100% - 32px);
+  padding: 24px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--radio-l);
+  background: var(--fondo-2);
+  color: var(--texto);
+}
+
+.dialogo::backdrop {
+  background: rgba(3, 5, 12, 0.75);
+}
+
+.dialogo form,
+#dialogo-campo {
+  display: grid;
+  gap: 12px;
+}
+
+.dialogo__acciones {
+  justify-content: flex-end;
+}

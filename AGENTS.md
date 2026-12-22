@@ -9,8 +9,9 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
 - `css/estilos.css`: estilos, pensados primero para teléfono.
+- `admin.html`, `js/admin.js`, `css/admin.css`: panel privado de los administradores. Entra con usuario de Supabase Auth; los permisos los comprueba la base de datos, no la página.
 - `img/`, `fuentes/`: recursos.
-- `supabase/migrations/`: esquema de la base de datos (tablas con RLS y funciones `estado_sorteo`, `ganadores`, `participantes_ruleta`, `girar`, `moderar`, `registrar_formulario`).
+- `supabase/migrations/`: esquema de la base de datos (tablas con RLS y funciones `estado_sorteo`, `ganadores`, `participantes_ruleta`, `iniciar_sorteo`, `girar`, `moderar`, `registrar_formulario`).
 - `formulario/enviar-a-supabase.gs`: Apps Script del formulario de Google; envía cada respuesta a `registrar_formulario`.
 
 ## Verificación

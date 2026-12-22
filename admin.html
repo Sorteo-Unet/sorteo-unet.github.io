@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05070f">
+<title>Panel del sorteo</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+<main class="contenedor">
+  <header class="admin__cabeza">
+    <div>
+      <p class="mono">Solo administradores</p>
+      <h1>Panel del sorteo</h1>
+    </div>
+    <button class="accion" id="salir" type="button" hidden>Salir</button>
+  </header>
+
+  <p class="aviso" id="aviso" role="status" hidden></p>
+
+  <form class="tarjeta acceso" id="acceso" hidden>
+    <label for="correo">Correo</label>
+    <input id="correo" name="correo" type="email" autocomplete="username" required>
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required>
+    <button class="accion accion--fuerte" type="submit">Entrar</button>
+  </form>
+
+  <div id="panel" hidden>
+    <section class="tarjeta inicio" aria-labelledby="titulo-inicio">
+      <div>
+        <h2 id="titulo-inicio">Sorteo</h2>
+        <p id="estado-texto"></p>
+      </div>
+      <button class="accion accion--sorteo" id="iniciar" type="button" disabled>Iniciar sorteo</button>
+    </section>
+
+    <section id="zona-ganadores" hidden>
+      <h2>Ganadores</h2>
+      <ol class="premiados" id="ganadores"></ol>
+    </section>
+
+    <dl class="cifras" id="cifras"></dl>
+
+    <section>
+      <div class="filtros">
+        <h2>Inscritos</h2>
+        <label class="oculto" for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Nombre, correo o Instagram">
+        <label class="oculto" for="filtro">Estado</label>
+        <select id="filtro">
+          <option value="">Todos</option>
+          <option value="pendiente">Pendientes</option>
+          <option value="valido">Válidos</option>
+          <option value="descalificado">Descalificados</option>
+        </select>
+      </div>
+      <ul class="lista" id="inscritos"></ul>
+    </section>
+
+    <section id="zona-rechazos" hidden>
+      <h2>Registros rechazados</h2>
+      <ul class="lista" id="rechazos"></ul>
+    </section>
+  </div>
+</main>
+
+<dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo">
+  <form method="dialog">
+    <h2 id="dialogo-titulo"></h2>
+    <p id="dialogo-texto"></p>
+    <div id="dialogo-campo">
+      <label for="motivo">Motivo</label>
+      <input id="motivo" maxlength="200" autocomplete="off">
+    </div>
+    <div class="dialogo__acciones">
+      <button class="accion" value="no" formnovalidate>Cancelar</button>
+      <button class="accion accion--fuerte" id="dialogo-si" value="si"></button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
