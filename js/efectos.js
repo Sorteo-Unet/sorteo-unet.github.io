@@ -183,7 +183,7 @@
       for (const pieza of piezas) {
         poner(pieza, "p", suavizar(limitar((alto * 0.98 - arriba(pieza)) / (alto * 0.42), 0, 1)));
       }
-      if (texto) poner(texto, "salida", limitar((alto * 0.38 - arriba(texto) - texto.offsetHeight) / (alto * 0.38), 0, 1));
+      if (texto) poner(texto, "fuga", limitar((alto * 0.38 - arriba(texto) - texto.offsetHeight) / (alto * 0.38), 0, 1));
       if (arbolito) poner(arbolito, "sube", limitar((alto * 0.3 - arriba(arbolito)) / (alto * 0.9), 0, 1));
       if (abanico) poner(abanico, "abre", suavizar(limitar((alto * 0.95 - arriba(abanico)) / (alto * 0.5), 0, 1)));
     };

@@ -1,15 +1,15 @@
 @font-face {
-  font-family: "Barlow Condensed";
-  src: url("../fuentes/barlow-condensed-800.woff2") format("woff2");
-  font-weight: 800;
+  font-family: "Orbitron";
+  src: url("../fuentes/orbitron.woff2") format("woff2");
+  font-weight: 400 900;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("../fuentes/jetbrains-mono-700.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Inter";
+  src: url("../fuentes/inter.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
@@ -41,9 +41,8 @@
   --radio-s: 12px;
   --radio-m: 16px;
   --radio-l: 24px;
-  --titular: "Barlow Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
-  --cuerpo: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --titular: "Orbitron", "Arial Black", "Segoe UI", system-ui, sans-serif;
+  --cuerpo: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --salida: cubic-bezier(0.23, 1, 0.32, 1);
   --vaiven: cubic-bezier(0.77, 0, 0.175, 1);
   --resorte: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -112,7 +111,7 @@ button {
 }
 
 .mono {
-  font-family: var(--mono);
+  font-family: var(--cuerpo);
   font-weight: 700;
   color: var(--cian);
 }
@@ -241,9 +240,9 @@ button {
   place-items: center;
   padding: 20px;
   font-family: var(--titular);
-  font-size: clamp(3.4rem, 17vw, 9rem);
+  font-size: clamp(1.9rem, 10.4vw, 5.4rem);
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 1.1;
   text-align: center;
   color: #fff;
   text-shadow: 0 0 40px rgba(255, 200, 61, 0.7), 0 0 90px rgba(255, 77, 94, 0.5);
@@ -370,10 +369,10 @@ main,
 }
 
 .marca__sobre {
-  font-family: var(--mono);
-  font-size: 0.68rem;
+  font-family: var(--titular);
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tenue);
 }
@@ -409,11 +408,12 @@ main,
   padding: 10px 18px;
   border: 1px solid var(--linea-fuerte);
   border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  font-family: var(--titular);
+  font-size: 0.72rem;
   font-weight: 700;
   color: #c5d4f5;
   white-space: nowrap;
+  letter-spacing: 0.06em;
 }
 
 .pastilla__led {
@@ -436,10 +436,10 @@ main,
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: clamp(0.78rem, 3.3vw, 1rem);
+  font-family: var(--titular);
+  font-size: clamp(0.72rem, 3.1vw, 0.95rem);
   font-weight: 700;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--verde);
 }
@@ -456,10 +456,11 @@ main,
 
 .titular {
   font-family: var(--titular);
-  font-size: clamp(3.5rem, 18.6vw, 8.4rem);
+  font-size: clamp(2.6rem, 14.6vw, 6.6rem);
   font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.01em;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 
 .titular__linea {
@@ -471,8 +472,8 @@ main,
 
 .titular__clip {
   display: block;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
   clip-path: inset(-40% -20% 0 -20%);
 }
 
@@ -494,22 +495,22 @@ main,
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: subir 0.75s var(--salida) 0.38s both, barrido 9s var(--vaiven) 2.4s infinite;
+  animation: subir 0.75s var(--salida) 0.46s both, barrido 9s var(--vaiven) 2.4s infinite;
 }
 
 .sello {
   display: inline-grid;
   justify-items: center;
-  margin-left: 0.9rem;
-  padding: 0.55rem 0.8rem 0.4rem;
+  margin-left: 0.85rem;
+  padding: 0.6rem 0.8rem 0.5rem;
   border: 2.5px solid var(--rojo);
   border-radius: 14px;
   background: rgba(255, 77, 94, 0.13);
   box-shadow: 0 0 24px rgba(255, 77, 94, 0.4), inset 0 0 14px rgba(255, 77, 94, 0.2);
-  font-family: var(--mono);
-  font-size: clamp(0.46rem, 1.9vw, 0.74rem);
+  font-family: var(--titular);
+  font-size: clamp(0.5rem, 2.1vw, 0.74rem);
   line-height: 1.15;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #ff9aa3;
   transform: rotate(-7deg);
@@ -518,11 +519,12 @@ main,
 
 .sello b {
   font-family: var(--titular);
-  font-size: 2.5em;
-  letter-spacing: 0.02em;
-  line-height: 1;
+  font-size: 2em;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
   color: #fff;
   animation: neon 5s linear 3s infinite;
+  font-weight: 800;
 }
 
 .bajada {
@@ -540,10 +542,10 @@ main,
 
 .cuenta__titulo {
   margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font-family: var(--titular);
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tenue);
 }
@@ -578,17 +580,17 @@ main,
 .digitos {
   display: inline-flex;
   font-family: var(--titular);
-  font-size: clamp(2.6rem, 11.5vw, 3.9rem);
+  font-size: clamp(1.9rem, 9.2vw, 2.7rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: 1.15;
   color: var(--verde);
   filter: drop-shadow(0 0 10px rgba(61, 242, 160, 0.5));
 }
 
 .digito {
   display: inline-grid;
-  height: 1em;
+  height: 1.15em;
   overflow: hidden;
 }
 
@@ -597,10 +599,10 @@ main,
 }
 
 .cuenta__rotulo {
-  font-family: var(--mono);
-  font-size: 0.62rem;
+  font-family: var(--titular);
+  font-size: 0.56rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tenue);
 }
@@ -809,9 +811,9 @@ main,
 
 .arbol__pista {
   margin-top: 4px;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.22em;
+  font-family: var(--titular);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--apagado);
   transition: color 0.2s ease;
@@ -849,10 +851,10 @@ main,
   gap: 28px;
   padding-right: 28px;
   font-family: var(--titular);
-  font-size: clamp(1.7rem, 6.4vw, 2.7rem);
+  font-size: clamp(1.1rem, 4.4vw, 1.8rem);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -881,10 +883,10 @@ main,
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
-  font-family: var(--mono);
-  font-size: 0.74rem;
+  font-family: var(--titular);
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--verde);
 }
@@ -910,10 +912,10 @@ main,
 
 h2 {
   font-family: var(--titular);
-  font-size: clamp(2.8rem, 11.5vw, 4.4rem);
+  font-size: clamp(1.7rem, 8.2vw, 3rem);
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
+  line-height: 1.1;
+  letter-spacing: 0;
 }
 
 .bajada,
@@ -989,10 +991,10 @@ h3 {
 
 .paso__fantasma {
   position: absolute;
-  top: 10px;
+  top: 16px;
   right: 18px;
   font-family: var(--titular);
-  font-size: 5.2rem;
+  font-size: 3.6rem;
   font-weight: 800;
   line-height: 1;
   color: transparent;
@@ -1013,7 +1015,7 @@ h3 {
   box-shadow: 0 0 18px rgba(61, 242, 160, 0.4);
   color: var(--verde);
   font-family: var(--titular);
-  font-size: 1.9rem;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -1141,8 +1143,8 @@ h3 {
 
 .cupon__numero {
   grid-area: numero;
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font-family: var(--titular);
+  font-size: 0.62rem;
   letter-spacing: 0.12em;
   color: var(--tenue);
 }
@@ -1151,17 +1153,17 @@ h3 {
   grid-area: plan;
   align-self: end;
   font-family: var(--titular);
-  font-size: clamp(1.9rem, 9vw, 2.6rem);
+  font-size: clamp(1.2rem, 6.6vw, 1.75rem);
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 1.05;
   text-transform: uppercase;
 }
 
 .cupon__detalle {
   grid-area: detalle;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.2em;
+  font-family: var(--titular);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--verde);
 }
@@ -1183,8 +1185,8 @@ h3 {
   display: grid;
   gap: 2px;
   margin-top: 20px;
-  font-family: var(--mono);
-  font-size: 0.82rem;
+  font-family: var(--cuerpo);
+  font-size: 0.95rem;
 }
 
 .ficha div {
@@ -1197,14 +1199,18 @@ h3 {
 
 .ficha dt {
   flex: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--tenue);
+  font-family: var(--titular);
+  font-size: 0.62rem;
+  font-weight: 700;
 }
 
 .ficha dd {
   color: var(--texto);
   text-align: right;
+  font-weight: 600;
 }
 
 .vivo {
@@ -1268,11 +1274,12 @@ h3 {
   border: 1px solid rgba(255, 77, 94, 0.5);
   border-radius: 999px;
   background: rgba(255, 77, 94, 0.1);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--titular);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #ffb3ba;
+  font-weight: 700;
 }
 
 .vivo__punto {
@@ -1288,8 +1295,9 @@ h3 {
   display: grid;
   gap: 8px;
   margin-top: 18px;
-  font-family: var(--mono);
-  font-size: 0.78rem;
+  font-family: var(--titular);
+  font-size: 0.66rem;
+  font-weight: 700;
 }
 
 .incognitas li {
@@ -1318,9 +1326,10 @@ h3 {
 
 .vivo__falta {
   margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  font-family: var(--cuerpo);
+  font-size: 0.92rem;
   color: var(--verde);
+  font-weight: 600;
 }
 
 .ganadores {
@@ -1349,25 +1358,26 @@ h3 {
   box-shadow: 0 0 30px rgba(255, 200, 61, 0.3);
   color: var(--oro);
   font-family: var(--titular);
-  font-size: 3.4rem;
+  font-size: 2.2rem;
   font-weight: 800;
   object-fit: cover;
 }
 
 .ganador__puesto {
-  font-family: var(--mono);
-  font-size: 0.74rem;
+  font-family: var(--titular);
+  font-size: 0.66rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--oro);
+  font-weight: 700;
 }
 
 .ganador__nombre {
   margin-top: 6px;
-  font-family: var(--titular);
-  font-size: 2.2rem;
-  font-weight: 800;
-  line-height: 1;
+  font-family: var(--cuerpo);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .captura {
@@ -1430,9 +1440,10 @@ h3 {
 }
 
 .base__numero {
-  font-family: var(--mono);
-  font-size: 0.82rem;
+  font-family: var(--titular);
+  font-size: 0.74rem;
   color: var(--verde);
+  font-weight: 700;
 }
 
 .base__titulo {
@@ -1513,7 +1524,7 @@ h3 {
   background: linear-gradient(135deg, var(--azul-claro), var(--verde));
   color: #04101f;
   font-family: var(--titular);
-  font-size: 1.15rem;
+  font-size: 0.78rem;
   font-weight: 800;
 }
 
@@ -1545,7 +1556,7 @@ h3 {
 }
 
 .cinta--pie .cinta__grupo {
-  font-size: clamp(3.4rem, 15vw, 7.5rem);
+  font-size: clamp(2.2rem, 10vw, 5rem);
 }
 
 .pie__ajuste {
@@ -1626,19 +1637,21 @@ h3 {
   display: grid;
   flex: 1;
   min-width: 0;
-  font-family: var(--mono);
-  font-size: 0.82rem;
+  font-family: var(--cuerpo);
+  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   color: var(--verde);
   white-space: nowrap;
+  font-weight: 700;
 }
 
 .barra__etiqueta {
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
+  font-size: 0.54rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tenue);
+  font-family: var(--titular);
 }
 
 .entrada {
@@ -1700,8 +1713,8 @@ h3 {
 }
 
 .js .portada__texto {
-  opacity: calc(1 - var(--salida, 0) * 0.7);
-  transform: translate3d(0, calc(var(--salida, 0) * 70px), 0);
+  opacity: calc(1 - var(--fuga, 0) * 0.7);
+  transform: translate3d(0, calc(var(--fuga, 0) * 70px), 0);
 }
 
 .js .arbol {
@@ -1971,7 +1984,7 @@ h3 {
   }
 
   .titular {
-    font-size: clamp(5.4rem, 10.6vw, 8.4rem);
+    font-size: clamp(4.4rem, 8.6vw, 6.6rem);
   }
 
   .arbol {

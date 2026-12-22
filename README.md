@@ -49,4 +49,4 @@ El repositorio es público. No se suben la lista de inscritos, correos, contrase
 
 ## Créditos
 
-Las fuentes Barlow Condensed y JetBrains Mono se distribuyen con la licencia SIL Open Font License; los textos están en la carpeta `fuentes/`.
+Las fuentes Orbitron e Inter se distribuyen con la licencia SIL Open Font License; los textos están en la carpeta `fuentes/`.
