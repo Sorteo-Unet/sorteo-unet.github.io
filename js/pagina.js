@@ -76,7 +76,8 @@ import { SORTEO as config } from "../config.js";
       enlace.rel = "noopener";
       paso.append(enlace);
     });
-    paso.append(". Tienes que seguirlas hasta el momento del sorteo.");
+    paso.append(`. Tienes que ${cuentas.length > 1 ? "seguirlas" : "seguirla"} hasta el momento del sorteo.`);
+    if (cuentas.length === 1) paso.previousElementSibling.textContent = "Sigue la cuenta en Instagram";
   }
 
   const fichas = {
@@ -222,7 +223,7 @@ import { SORTEO as config } from "../config.js";
   const gratis = "Gratis · Solo estudiantes de la UNET · Una inscripción por persona";
   const ESTADOS = {
     pronto: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: gratis },
-    abierto: { boton: "Participar ahora", corto: "Participar", enlace: config.formulario, nueva: true, nota: gratis },
+    abierto: { boton: "Participar ahora", corto: "Participar", enlace: config.formulario, nueva: true, nota: "Entra con tu cuenta @unet.edu.ve: las respuestas desde Gmail u otro correo no cuentan. Una inscripción por persona." },
     cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.` },
     finalizado: { boton: "Ver a los ganadores", corto: "Ganadores", enlace: "#ganadores", nota: "El sorteo terminó. Gracias por participar." },
   };
