@@ -2,6 +2,7 @@ export const SUPABASE_URL = "https://ebczrhznygnmhrmyqcbq.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_00QT0VWv4fAzSy_sgOc__w_boTqvrHE";
 
 export const SORTEO = {
+  apertura: "2026-12-22T00:00:00-04:00",
   cierre: "2026-12-24T12:00:00-04:00",
   sorteo: "2026-12-24T15:00:00-04:00",
   vencimientoCupon: "2026-12-31T12:00:00-04:00",

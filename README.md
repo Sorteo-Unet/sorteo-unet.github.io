@@ -10,6 +10,7 @@ Casi todo lo que cambia está en `config.js`, dentro de `SORTEO`. Se puede edita
 
 | Campo | Qué es | Ejemplo |
 |---|---|---|
+| `apertura` | Fecha y hora en que se enciende el botón «Participar ahora». Debe coincidir con `abre_en` en la base de datos: lo que se envía antes queda rechazado | `"2026-12-22T00:00:00-04:00"` |
 | `cierre` | Fecha y hora en que cierran las inscripciones | `"2026-12-24T12:00:00-04:00"` |
 | `sorteo` | Fecha y hora del sorteo | `"2026-12-24T15:00:00-04:00"` |
 | `vencimientoCupon` | Último día para canjear el cupón | `"2026-12-31T12:00:00-04:00"` |
@@ -23,7 +24,7 @@ Casi todo lo que cambia está en `config.js`, dentro de `SORTEO`. Se puede edita
 
 Las fechas llevan `-04:00` al final porque están en hora de Venezuela. En los textos de `bases` se pueden usar `{cierre}`, `{sorteo}`, `{vencimiento}`, `{cuentas}`, `{organizadores}` y `{contacto}`: la página los reemplaza por los valores de arriba.
 
-La página cambia sola según la fecha: antes del cierre muestra la cuenta regresiva y el botón, después anuncia el sorteo, y con `ganadores` lleno muestra a los ganadores.
+La página cambia sola según la fecha: antes de la apertura muestra cuánto falta para abrir, antes del cierre muestra la cuenta regresiva y el botón, después anuncia el sorteo, y con `ganadores` lleno muestra a los ganadores.
 
 ## Qué hay en cada carpeta
 

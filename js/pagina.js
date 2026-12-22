@@ -12,6 +12,7 @@ import { SORTEO as config } from "../config.js";
   const dos = (numero) => String(numero).padStart(2, "0");
 
   const ZONA = "America/Caracas";
+  const apertura = new Date(config.apertura || 0);
   const cierre = new Date(config.cierre);
   const sorteo = new Date(config.sorteo);
   const vencimiento = new Date(config.vencimientoCupon);
@@ -223,12 +224,13 @@ import { SORTEO as config } from "../config.js";
   const gratis = "Gratis · Solo estudiantes de la UNET · Una inscripción por persona";
   const ESTADOS = {
     pronto: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: gratis },
+    programado: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: `Abren el ${momento(apertura)} para cuentas @unet.edu.ve.`, titulo: "Las inscripciones abren en", etiqueta: "Abre en", meta: apertura },
     abierto: { boton: "Participar ahora", corto: "Participar", enlace: config.formulario, nueva: true, nota: "Entra con tu cuenta @unet.edu.ve: las respuestas desde Gmail u otro correo no cuentan. Una inscripción por persona." },
-    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.` },
-    finalizado: { boton: "Ver a los ganadores", corto: "Ganadores", enlace: "#ganadores", nota: "El sorteo terminó. Gracias por participar." },
+    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.`, titulo: "El sorteo empieza en", etiqueta: "Sorteo en", meta: sorteo },
+    finalizado: { boton: "Ver a los ganadores", corto: "Ganadores", enlace: "#ganadores", nota: "El sorteo terminó. Gracias por participar.", etiqueta: "Sorteo" },
   };
   const estadoEn = (instante) =>
-    ganadores.length ? "finalizado" : instante >= cierre ? "cerrado" : config.formulario ? "abierto" : "pronto";
+    ganadores.length ? "finalizado" : instante >= cierre ? "cerrado" : !config.formulario ? "pronto" : instante < apertura ? "programado" : "abierto";
   const vestir = (elemento, texto, enlace, nueva) => {
     $(".boton__texto", elemento).textContent = texto;
     if (enlace) {
@@ -251,13 +253,13 @@ import { SORTEO as config } from "../config.js";
   let minutoLeido = -1;
   const aplicar = (nuevo) => {
     estado = nuevo;
-    const { boton: texto, corto, enlace, nueva, nota } = ESTADOS[nuevo];
+    const { boton: texto, corto, enlace, nueva, nota, titulo = "Las inscripciones cierran en", etiqueta = "Cierra en" } = ESTADOS[nuevo];
     document.body.dataset.estado = nuevo;
     vestir(boton, texto, enlace, nueva);
     vestir(botonBarra, corto, enlace, nueva);
     notaAccion.textContent = nota;
-    tituloCuenta.textContent = nuevo === "cerrado" ? "El sorteo empieza en" : "Las inscripciones cierran en";
-    etiquetaBarra.textContent = nuevo === "cerrado" ? "Sorteo en" : nuevo === "finalizado" ? "Sorteo" : "Cierra en";
+    tituloCuenta.textContent = titulo;
+    etiquetaBarra.textContent = etiqueta;
   };
   const tic = () => {
     const instante = ahora();
@@ -274,7 +276,7 @@ import { SORTEO as config } from "../config.js";
           : "El sorteo está por comenzar.";
     }
 
-    const restante = (estado === "cerrado" ? sorteo : cierre) - instante;
+    const restante = (ESTADOS[estado].meta || cierre) - instante;
     cuenta.hidden = estado === "finalizado" || restante <= 0;
     if (cuenta.hidden) {
       etiquetaBarra.textContent = "Sorteo";

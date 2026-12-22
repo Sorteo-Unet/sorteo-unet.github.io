@@ -6,7 +6,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 
 - `index.html`: estructura y textos fijos.
 - `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores y bases. `SORTEO` es lo que editan los organizadores.
-- `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
+- `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `programado`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
 - `js/efectos.js`: animaciones (fondo de circuito y nieve, guirnalda, árbol, cupones, cintas, revelado al desplazar, barra fija, confeti). Cada efecto es una función independiente.
 - `js/ruleta.js`: consulta a Supabase y gira la ruleta pública cuando un administrador inicia el sorteo.
 - `css/estilos.css`: estilos, pensados primero para teléfono.
@@ -19,7 +19,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 
 - Vista previa: `python3 -m http.server 8000` y abrir http://localhost:8000.
 - Simular una fecha: `?ahora=2026-12-24T13:00:00-04:00`.
-- Revisar en ancho de teléfono (390 px) y de escritorio, y en los cuatro estados, antes de subir cambios.
+- Revisar en ancho de teléfono (390 px) y de escritorio, y en todos los estados, antes de subir cambios.
 
 ## Reglas
 
