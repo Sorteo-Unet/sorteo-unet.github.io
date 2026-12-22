@@ -1,4 +1,4 @@
-import { probar, programar } from "./sonido.js?v=23";
+import { probar, programar } from "./sonido.js?v=24";
 
 // Sonido de la escena del ganador. Viene activado, pero los navegadores no dejan sonar nada hasta que la persona toca
 // la página: el primer toque en cualquier parte lo deja listo en silencio y, si la escena ya empezó, entra a tiempo.

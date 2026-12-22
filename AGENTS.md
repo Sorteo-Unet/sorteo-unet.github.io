@@ -7,7 +7,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - `disenos/inicial/` y `disenos/casino/`: los dos diseños de la página, cada uno completo (`index.html`, `css/`, `js/`, `img/`, `fuentes/`). `inicial` es el oscuro con neón; `casino` es el azul y menta con la ruleta realista.
 - `index.html`: página que se publica. **Se genera, no se edita**: `python disenos/cambiar.py inicial` o `python disenos/cambiar.py casino`. Hay que repetirlo después de editar el `index.html` de un diseño.
 - Las rutas `js/`, `css/`, `img/` y `fuentes/` de la lista que sigue están dentro de cada diseño, salvo las del panel.
-- Solo en `casino`: `css/tema.css` (colores y composición, encima de `estilos.css`), `js/vida.js` (red neuronal, nieve y toques), `js/fuegos.js` (todos los fuegos artificiales y «¡Feliz Navidad!»), `js/juego.js` (giro de práctica), `js/simbolos.js` (símbolos de las filas sin ganador), `js/arbol.js` y `js/motor-arbol.js` (árbol 3D en WebGL; su lienzo, `#cielo`, cubre toda la portada detrás de los textos para que ni las hojas ni los brillos se corten; sin WebGL se ve `img/arbol.webp`; un click lanza «¡Feliz Navidad!» y no se arrastra), `js/inscritos.js` (contador de inscritos) e `img/ruleta/` (piezas de la ruleta).
+- Solo en `casino`: `css/tema.css` (colores y composición, encima de `estilos.css`), `js/vida.js` (red neuronal, nieve y toques), `js/fuegos.js` (todos los fuegos artificiales y «¡Feliz Navidad!»), `js/juego.js` (giro de práctica), `js/simbolos.js` (símbolos de las filas sin ganador), `js/arbol.js` y `js/motor-arbol.js` (árbol 3D en WebGL; sus lienzos están en `#cielo`, detrás de los textos: el del árbol y el de la lluvia de hojas de la entrada, que cubre toda la portada para que nada se corte y se retira al terminar; sin WebGL se ve `img/arbol.webp`; un click lanza «¡Feliz Navidad!» y no se arrastra), `js/inscritos.js` (contador de inscritos) e `img/ruleta/` (piezas de la ruleta).
 - Lienzos a 120 en `casino`: `js/lienzos.js` los reparte, `js/hilo.js` los dibuja en un hilo aparte con el bucle de `js/ritmo.js`, y cada dibujo es un `js/motor-*.js` registrado en `js/motores.js`. Un motor no puede usar `document`: la página le pasa medidas y órdenes con lo que devuelve `montar()`. Todos se detienen con la pestaña oculta y mientras la escena del ganador ocupa la pantalla. La escena también va así: `js/escena.js` pone los textos y el sonido, `js/motor-escena.js` dibuja, y los dos calculan el mismo giro con `js/plan.js`.
 - `config.js`: módulo ES. Exporta `SUPABASE_URL` y `SUPABASE_KEY` (clave publicable) y `SORTEO`, con fechas, enlace del formulario, cuentas de Instagram, organizadores, ganadores, bases y `contadorDesde` (con cuántos inscritos aparece el contador). `SORTEO` es lo que editan los organizadores.
 - `js/pagina.js`: fechas, cuenta regresiva, estados de la página (`pronto`, `programado`, `abierto`, `cerrado`, `finalizado`), bases, organizadores y ganadores.
@@ -31,6 +31,15 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 - Simular una fecha: `?ahora=2026-12-24T13:00:00-04:00`. Ensayar el sorteo: `?ensayo` (tres ganadores) o `?ensayo=1`.
 - Revisar en ancho de teléfono (390 px) y de escritorio, y en todos los estados, antes de subir cambios.
 - Revisar también en Safari: en iPhone todos los navegadores usan su motor, y hay fondos que Chrome pinta y Safari no.
+- Medir la fluidez en Safari contando las imágenes distintas por segundo que se ven en una ventana real (WKWebView y ScreenCaptureKit): `requestAnimationFrame` siempre dice 60. Alternar la versión nueva con la anterior, porque la cifra cambia con la carga y la batería del equipo. Una máquina virtual no da 120; ahí solo sirve comparar milisegundos por cuadro.
+
+## Decisiones de los organizadores
+
+- La meta es 120 imágenes por segundo en las pantallas que las dan. Un efecto nuevo no puede bajar esa cifra.
+- Los cambios de diseño se le muestran a Roberth y se publican cuando los aprueba.
+- Solo se pide seguir a `@ceie_unet` y comentar la publicación. La página no enlaza esa publicación: es Instagram el que lleva a la página.
+- El aviso de que Instagram no avala el sorteo se retiró del pie y de las bases a pedido de Roberth.
+- El correo de «Quedaste inscrito» lo hace Ernesto en el Apps Script.
 
 ## Reglas
 

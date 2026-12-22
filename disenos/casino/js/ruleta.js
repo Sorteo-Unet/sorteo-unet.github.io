@@ -1,9 +1,9 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, estadoSonido } from "./altavoz.js?v=23";
-import { presentar } from "./escena.js?v=23";
+import { alternarSonido, estadoSonido } from "./altavoz.js?v=24";
+import { presentar } from "./escena.js?v=24";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=23").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=24").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;

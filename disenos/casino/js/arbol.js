@@ -1,4 +1,4 @@
-import { montar } from "./lienzos.js?v=23";
+import { montar } from "./lienzos.js?v=24";
 
 // Árbol de la portada: prepara el lienzo, la placa y el chip, y le avisa al motor de los toques y del scroll.
 const caja = document.querySelector("#arbol");
@@ -100,35 +100,47 @@ function plantar(caja) {
   const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const portada = document.querySelector(".portada");
   const cinta = document.querySelector(".cinta-marco");
-  // El lienzo va detrás de los textos y cubre toda la portada: así ni las hojas ni los brillos se cortan.
   const cielo = document.querySelector("#cielo");
-  const encender = () => {
-    cielo.classList.add("viva");
-    document.dispatchEvent(new CustomEvent("arbol:estrella"));
-  };
-  const pedir = montar("arbol", cielo.querySelector("canvas"), { detalle: innerWidth < 760 ? 0.66 : 1, quieto }, {
-    alAvisar: encender,
+  const datos = { detalle: innerWidth < 760 ? 0.66 : 1, quieto };
+  const anunciar = () => document.dispatchEvent(new CustomEvent("arbol:estrella"));
+  // Dos lienzos detrás de los textos: el del árbol y, mientras se arma, el de la lluvia de hojas, que cubre toda la
+  // portada para que nada se corte. El grande se retira al terminar, para que el resto vaya a la máxima fluidez.
+  const pedir = montar("arbol", cielo.querySelector(".cielo__arbol"), datos, {
+    alAvisar: anunciar,
     // Sin WebGL queda una foto del mismo árbol.
     alFallar() {
-      encender();
+      anunciar();
       const foto = Object.assign(new Image(), { src: new URL("../img/arbol.webp", import.meta.url).href, alt: "" });
       caja.replaceChildren(foto);
     },
   });
+  const retirar = () => {
+    llover?.("quitar");
+    llover = null;
+    cielo.querySelector(".cielo__lluvia")?.remove();
+  };
+  let llover = null;
+  if (quieto) retirar();
+  else llover = montar("lluvia", cielo.querySelector(".cielo__lluvia"), datos, { alAvisar: retirar, alFallar: retirar });
 
   const medir = () => {
     const { left, top, width, height } = caja.getBoundingClientRect();
     const banda = cinta.getBoundingClientRect();
-    const tope = top + scrollY;
-    const arriba = Math.max(0, Math.round(tope - height * 0.6));
-    // Termina debajo de la cinta, que tapa ese borde.
-    const alto = Math.round(banda.top + banda.height / 2 + scrollY) - arriba;
-    const ancho = document.documentElement.clientWidth;
     const columna = portada.querySelector(".portada__texto").getBoundingClientRect().right;
-    const arbol = { x: left + width / 2, y: tope + height / 2 - arriba, talla: height * 1.18 };
-    Object.assign(cielo.style, { top: `${arriba}px`, height: `${alto}px` });
-    for (const [clave, valor] of Object.entries(arbol)) cielo.style.setProperty(`--${clave}`, `${valor.toFixed(1)}px`);
-    pedir("medir", { densidad: Math.min(1.5, devicePixelRatio || 1, Math.sqrt(3.2e6 / (ancho * alto))), ancho, alto, arbol, difumina: arriba > 0, texto: columna <= left ? columna : -ancho });
+    const ancho = document.documentElement.clientWidth;
+    const [x, y, talla] = [left + width / 2, top + scrollY + height / 2, height * 1.18];
+    // La cinta tapa el borde de abajo.
+    const fondo = Math.round(banda.top + banda.height / 2 + scrollY);
+    const arriba = Math.max(0, Math.round(y - talla * 0.94));
+    const cubrir = (clase, orden, x0, x1, densidad, mas) => {
+      const [w, h] = [x1 - x0, fondo - arriba];
+      Object.assign(cielo.querySelector(clase).style, { left: `${x0}px`, top: `${arriba}px`, width: `${w}px`, height: `${h}px` });
+      orden("medir", { densidad: Math.min(densidad, devicePixelRatio || 1), ancho: w, alto: h, arbol: { x: x - x0, y: y - arriba, talla }, ...mas });
+    };
+    cielo.style.height = `${fondo}px`;
+    cubrir(".cielo__arbol", pedir, Math.max(0, Math.round(x - talla * 0.56)), Math.min(ancho, Math.round(x + talla * 0.56)), 1.5);
+    if (llover) cubrir(".cielo__lluvia", llover, 0, ancho, 1.1, { lluvia: true, difumina: arriba > 0, texto: columna <= left ? columna : -ancho });
+    for (const [clave, valor] of [["x", x], ["y", y], ["r", talla * 0.8]]) document.documentElement.style.setProperty(`--halo-${clave}`, `${valor.toFixed(1)}px`);
   };
   const vigia = new ResizeObserver(medir);
   for (const pieza of [caja, portada]) vigia.observe(pieza);
@@ -137,12 +149,12 @@ function plantar(caja) {
     const [placa, chip] = await Promise.all([createImageBitmap(dibujarPlaca()), createImageBitmap(dibujarChip())]);
     pedir("telas", { placa, chip });
   });
-  if (quieto) return encender();
+  if (quieto) return;
   // La entrada espera a que se vea buena parte del árbol, para que en teléfono nadie se la pierda.
   let empezo = false;
   new IntersectionObserver(([{ isIntersecting, intersectionRatio }]) => {
     empezo ||= intersectionRatio >= 0.35;
-    pedir("ver", empezo && isIntersecting);
+    for (const orden of [llover, pedir]) orden?.("ver", empezo && isIntersecting);
   }, { threshold: [0, 0.35] }).observe(caja);
 
   // Un toque: ola de luz en el árbol y la animación de «¡Feliz Navidad!» (la lanza efectos.js).

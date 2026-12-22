@@ -36,7 +36,8 @@
 }
 
 body {
-  background: var(--electrico);
+  /* Resplandor detras del arbol: va en el fondo de la pagina, que se pinta una sola vez */
+  background: radial-gradient(circle var(--halo-r, 0px) at var(--halo-x, 50%) var(--halo-y, 0px), rgb(126 160 255 / 0.42), rgb(96 130 255 / 0.16) 55%, #0000) var(--electrico);
   font-weight: 500;
 }
 
@@ -418,7 +419,7 @@ h2,
   }
 }
 
-/* Arbol 3D: el lienzo cubre toda la portada, detras de los textos, para que nada se corte */
+/* Arbol 3D: sus lienzos van detras de los textos y arbol.js los coloca */
 .cielo {
   position: absolute;
   top: 0;
@@ -431,28 +432,6 @@ h2,
 
 .cielo canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Resplandor detras del arbol: se enciende cuando cae la estrella */
-.cielo::before {
-  content: "";
-  position: absolute;
-  top: calc(var(--y, 0px) - var(--talla, 0px) * 0.8);
-  left: calc(var(--x, 0px) - var(--talla, 0px) * 0.8);
-  width: calc(var(--talla, 0px) * 1.6);
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgb(126 160 255 / 0.42), rgb(96 130 255 / 0.16) 55%, #0000);
-  opacity: 0;
-  transform: scale(0.7);
-  transition: opacity 1.4s ease, transform 1.4s var(--salida);
-}
-
-.cielo.viva::before {
-  opacity: 1;
-  transform: none;
 }
 
 .arbol {

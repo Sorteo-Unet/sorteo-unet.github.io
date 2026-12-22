@@ -1,7 +1,7 @@
-import { montar } from "./lienzos.js?v=23";
-import { agenda, DURACION, encuadre, GAJOS, marcas, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=23";
-import { alternarSonido, estadoSonido, sonar } from "./altavoz.js?v=23";
-import { hojaDe as lienzo, VUELTA } from "./trazo.js?v=23";
+import { montar } from "./lienzos.js?v=24";
+import { agenda, DURACION, encuadre, GAJOS, marcas, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=24";
+import { alternarSonido, estadoSonido, sonar } from "./altavoz.js?v=24";
+import { hojaDe as lienzo, VUELTA } from "./trazo.js?v=24";
 
 // Escena del ganador a pantalla completa. Aquí van los textos, el sonido y las hojas de la rueda;
 // el dibujo lo hace motor-escena.js en un hilo aparte.

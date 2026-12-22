@@ -9,6 +9,8 @@ const INCLINA = 0.17;
 // Entrada: cuándo cae la estrella, cuánto dura su viaje y hasta dónde se ve hacia arriba si el lienzo no llega al borde.
 const CAE = 2.7;
 const VIAJE = 0.95;
+// Solo una parte de las hojas llega volando; las demás crecen en su rama. Así la entrada no baja los cuadros.
+const VUELAN = 0.16;
 
 const mezclar = (a, b, u) => a + (b - a) * u;
 const limitar = (x, min = 0, max = 1) => Math.min(max, Math.max(min, x));
@@ -102,11 +104,9 @@ const crecer = (detalle) => {
     }
     aguja.brillo = aguja.luz ? (1 - Math.sqrt(cerca) / 0.2) ** 1.6 : 0;
   }
-  // Mezcladas, cualquier porción es un árbol completo con menos hojas: así se aligera en equipos lentos.
-  for (let i = agujas.length - 1; i > 0; i--) {
-    const k = Math.floor(azar() * (i + 1));
-    [agujas[i], agujas[k]] = [agujas[k], agujas[i]];
-  }
+  // Ordenadas por su número al azar, cualquier porción del principio es un árbol completo con menos hojas: sirve para
+  // aligerar en equipos lentos, y las que vuelan en la entrada quedan primero.
+  agujas.sort((a, b) => a.azar - b.azar);
   return { agujas, luces, esferas, azar };
 };
 
@@ -139,7 +139,7 @@ attribute float aLado;
 uniform mat4 uCamara;
 uniform mat3 uGiro;
 uniform vec2 uRueda;
-uniform float uAspecto, uGrosor, uTexto;
+uniform float uAspecto, uGrosor, uTexto, uLluvia;
 varying vec4 vColor;
 vec3 rodar(vec3 p) { return vec3(uRueda.x * p.x + uRueda.y * p.z, p.y, uRueda.x * p.z - uRueda.y * p.x); }
 // Remolino de la entrada. \`e\` es lo que falta para llegar: casi todas las hojas salen de cerca y unas pocas, de los bordes de la pantalla.
@@ -152,22 +152,31 @@ vec3 vuelo(vec3 fin, vec3 r, float e) {
 }
 void main() {
   float azar = aDatos.z, altura = aDatos.w, o = onda(altura);
-  vec3 r = fract(azar * vec3(1., 57.31, 211.7));
-  float u = clamp((uT - .05 - altura * .85 - r.x * .55) / 1.75, 0., 1.);
+  vec3 r = fract(azar * vec3(${(1 / VUELAN).toFixed(3)}, 57.31, 211.7));
+  bool vuela = azar < ${VUELAN.toFixed(3)};
+  float u = vuela ? clamp((uT - .05 - altura * .85 - r.x * .55) / 1.75, 0., 1.) : 1.;
   float e = pow(1. - u, 2.4);
+  // Las que no vuelan brotan de la rama cuando las primeras ya están llegando.
+  float brota = vuela ? 1. : smoothstep(0., 1., clamp((uT - .95 - altura * .85 - r.z * .5) / .7, 0., 1.));
   float suelta = smoothstep(.015, .3, e);
+  // Lejos del árbol la hoja va en el lienzo de la lluvia; al acercarse pasa al del árbol.
+  float pasa = smoothstep(.1, .3, e);
+  float capa = mix(1. - pasa, pasa, uLluvia);
   vec3 fin = aBase;
   fin.xz *= 1. + o * .06;
   fin.x += sin(uT * 1.1 + altura * 5. + azar) * .0035;
   fin = rodar(fin);
-  vec3 base = vuelo(fin, r, e);
-  vec3 cola = vuelo(fin, r, pow(1. - max(u - .032, 0.), 2.4)) - base;
-  cola *= min(1., .36 / (length(cola) + .001));
-  vec3 punta = base + rodar(aPunta - aBase) * (1. + o * .45) * (1. - .7 * suelta) + cola * suelta;
+  vec3 base = fin, cola = vec3(0.);
+  if (e > 0.) {
+    base = vuelo(fin, r, e);
+    cola = vuelo(fin, r, pow(1. - max(u - .036, 0.), 2.4)) - base;
+    cola *= min(1., .5 / (length(cola) + .001));
+  }
+  vec3 punta = base + rodar(aPunta - aBase) * (1. + o * .45) * (1. - .7 * suelta) * brota + cola * suelta;
   vec4 A = uCamara * vec4(base, 1.), B = uCamara * vec4(punta, 1.);
   vec2 d = (B.xy / B.w - A.xy / A.w) * vec2(uAspecto, 1.);
   vec2 perp = normalize(vec2(-d.y, d.x) + 1e-6) / vec2(uAspecto, 1.);
-  A.xy += perp * aLado * uGrosor * (1. + suelta * .4);
+  A.xy += perp * aLado * uGrosor * (1. + suelta * .75);
   gl_Position = aLado == 0. ? B : A;
 
   float ao = aDatos.x;
@@ -187,9 +196,9 @@ void main() {
   c = mix(c, chispa * (.7 + .5 * r.z), suelta);
   float a = smoothstep(0., .14, u) * borde(gl_Position.y / gl_Position.w) * (aLado == 0. ? 1. - .75 * suelta : 1.);
   // Detrás de los textos pasan atenuadas, para que se puedan leer desde el primer momento.
-  a *= 1. - .68 * suelta * (1. - smoothstep(uTexto - .1, uTexto + .1, gl_Position.x / gl_Position.w));
-  vColor = vec4(c, 1.) * a;
-  if (u <= 0.) gl_Position = vec4(2., 2., 2., 1.);
+  a *= 1. - .66 * suelta * (1. - smoothstep(uTexto - .85, uTexto + .3, gl_Position.x / gl_Position.w));
+  vColor = vec4(c, 1.) * a * capa;
+  if (u <= 0. || brota <= 0. || capa <= .003) gl_Position = vec4(2., 2., 2., 1.);
 }`),
   `precision highp float; varying vec4 vColor; void main() { gl_FragColor = vColor; }`,
 ];
@@ -321,8 +330,9 @@ void main() {
   p.z += cos(uT * .6 + aCopo.w * 23.) * .1;
   gl_Position = uCamara * vec4(p, 1.);
   gl_PointSize = uEscala * aDatos.y / gl_Position.w;
-  vAlfa = (1. - smoothstep(.9, 1.9, abs(p.x))) * (1. - smoothstep(1.1, 1.78, p.y)) * smoothstep(-1.6, -1.1, p.y);
-  vAlfa *= smoothstep(.2, 1.6, uT) * borde(gl_Position.y / gl_Position.w) * (.35 + .6 * aCopo.w);
+  vec2 orilla = abs(gl_Position.xy / gl_Position.w);
+  vAlfa = (1. - smoothstep(.6, 1., orilla.x)) * (1. - smoothstep(.7, 1., orilla.y)) * smoothstep(-1.6, -1.1, p.y);
+  vAlfa *= smoothstep(.2, 1.6, uT) * (.35 + .6 * aCopo.w);
 }`),
   `precision highp float;
 varying float vAlfa;
@@ -457,10 +467,8 @@ const giroX = (a, y, z) => {
   return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, y, z, 1]);
 };
 
-export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar = () => {}) => {
-  const gl = lienzo.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
-  if (!gl) throw new Error("Sin WebGL");
-
+// Herramientas de WebGL que usan los dos lienzos.
+const taller = (gl) => {
   const programa = ([vertice, fragmento]) => {
     const p = gl.createProgram();
     for (const [tipo, texto] of [[gl.VERTEX_SHADER, vertice], [gl.FRAGMENT_SHADER, fragmento]]) {
@@ -491,71 +499,8 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
     const ancho = campos.reduce((suma, [, n]) => suma + n, 0);
     return { b, campos, ancho, cuantos: datos.length / ancho };
   };
-
-  const { agujas, luces, esferas, azar } = crecer(detalle);
-  const pieza = cuerpo();
-  const copos = Array.from({ length: Math.round(170 * detalle) }, () => [azar() * 3.6 - 1.8, azar() * 3.4, azar() * 2.6 - 1.2, azar(), 0.1 + azar() * 0.2, 0.018 + azar() ** 3 * 0.05]).flat();
-  const filas = new Float32Array(agujas.length * 3 * 17);
-  let n = 0;
-  for (const g of agujas) {
-    const fase = ((g.luz?.i ?? 0) * 0.6180339) % 1;
-    for (const lado of [-1, 1, 0]) {
-      for (const trio of [g.a, g.b, g.n]) for (const x of trio) filas[n++] = x;
-      for (const x of [g.brillo, g.luz?.tono ?? 0, fase, g.ao, g.nieve, g.azar, g.h, lado]) filas[n++] = x;
-    }
-  }
-
-  const tela = (unidad, imagen) => {
-    const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unidad);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    if (imagen) {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagen);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      const ext = gl.getExtension("EXT_texture_filter_anisotropic");
-      if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-  };
-
-
-  let p;
-  let m;
-  let telas = [null, null];
-  const armar = () => {
-    p = { agujas: programa(AGUJAS), luces: programa(LUCES), esferas: programa(ESFERAS), solidos: programa(SOLIDOS), aire: programa(AIRE), destellos: programa(DESTELLOS) };
-    m = {
-      agujas: malla(filas, [["aBase", 3], ["aPunta", 3], ["aNormal", 3], ["aFoco", 3], ["aDatos", 4], ["aLado", 1]]),
-      luces: malla(luces.flatMap(({ p: q, h, i, tono }) => [...q, (i * 0.6180339) % 1, tono, h, i]), [["aPos", 3], ["aDatos", 4]]),
-      esferas: malla(esferas.flatMap(({ p: q, radio, tono, h, azar: z }) => [...q, radio, tono, h, z]), [["aPos", 3], ["aDatos", 4]]),
-      solidos: malla(pieza.datos, [["aPos", 3], ["aNormal", 3], ["aColor", 3], ["aTela", 3]]),
-      aire: malla(copos, [["aCopo", 4], ["aDatos", 2]]),
-      destellos: malla([-1, -1, 1, -1, -1, 1, 1, 1], [["aEsquina", 2]]),
-    };
-    telas.forEach((imagen, unidad) => tela(unidad, imagen));
-  };
-  armar();
-
-  let densa = 1;
-  let brillo = false;
-  let tiempo = quieto ? 60 : 0;
-  let giro = 0.5;
-  let vel = 0.42;
-  let mira = [0, 0];
-  let miraMeta = [0, 0];
-  let ola = 9;
-  let fuerza = 0;
-  let empuje = 0;
-  let calidad = 1;
-  let medidas = null;
-  let cuadros = 0;
-  let sumados = 0;
-
-  const usar = (nombre, uniformes) => {
-    const { p: programaActual, u, a } = p[nombre];
-    const { b, campos, ancho } = m[nombre];
-    gl.useProgram(programaActual);
+  const usar = ({ p, u, a }, { b, campos, ancho }, uniformes) => {
+    gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
     let desde = 0;
     for (let i = 0; i < 6; i++) gl.disableVertexAttribArray(i);
@@ -576,22 +521,108 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
     }
     return u;
   };
+  return { programa, malla, usar };
+};
+
+// Las mismas hojas para el árbol y para la lluvia: crecen una sola vez.
+const CAMPOS = [["aBase", 3], ["aPunta", 3], ["aNormal", 3], ["aFoco", 3], ["aDatos", 4], ["aLado", 1]];
+const ESQUINAS = [-1, -1, 1, -1, -1, 1, 1, 1];
+const PUNTA = [0, CIMA + 0.19, 0];
+const GIRO = 0.5;
+const RITMO = 0.42;
+const bosques = new Map();
+const bosque = (detalle) => {
+  if (bosques.has(detalle)) return bosques.get(detalle);
+  const nuevo = crecer(detalle);
+  const { agujas } = nuevo;
+  const filas = new Float32Array(agujas.length * 3 * 17);
+  let n = 0;
+  for (const g of agujas) {
+    const fase = ((g.luz?.i ?? 0) * 0.6180339) % 1;
+    for (const lado of [-1, 1, 0]) {
+      for (const trio of [g.a, g.b, g.n]) for (const x of trio) filas[n++] = x;
+      for (const x of [g.brillo, g.luz?.tono ?? 0, fase, g.ao, g.nieve, g.azar, g.h, lado]) filas[n++] = x;
+    }
+  }
+  bosques.set(detalle, { ...nuevo, filas });
+  return bosques.get(detalle);
+};
+
+// La cámara deja el árbol centrado en su caja, sea cual sea el tamaño del lienzo.
+const enfocar = (medidas, { tiempo, giro, mira = [0, 0], ola = 9, fuerza = 0, densa, calidad = 1 }) => {
+  const { ancho, alto, arbol: lugar } = medidas;
+  const inclina = INCLINA + mira[1] * 0.12;
+  const foco = (FOCO * lugar.talla) / alto;
+  const camara = multiplicar(
+    new Float32Array([(FOCO * lugar.talla) / ancho, 0, 0, 0, 0, foco, 0, 0, 1 - (2 * lugar.x) / ancho, (2 * lugar.y) / alto - 1, -1.4, -1, 0, 0, -6, 0]),
+    giroX(inclina, 0, -LEJOS)
+  );
+  const rueda = giroY(giro + mira[0] * 0.3);
+  const vista = multiplicar(camara, rueda);
+  const total = multiplicar(giroX(inclina, 0, 0), rueda);
+  const giro3 = new Float32Array([total[0], total[1], total[2], total[4], total[5], total[6], total[8], total[9], total[10]]);
+  return { uT: tiempo, uOlaV: ola, uFuerzaV: fuerza, uFuerza: fuerza, uOla: ola, uVista: vista, uCamara: camara, uGiro: giro3, uRueda: [rueda[0], rueda[8]], uAspecto: ancho / alto, uFoco: foco, uDifumina: medidas.difumina ? 1 : 0, uTexto: (2 * (medidas.texto ?? -ancho)) / ancho - 1, uLluvia: medidas.lluvia ? 1 : 0, uEscala: lugar.talla * densa * FOCO * 0.5, uGrosor: (0.0044 * foco) / Math.sqrt(calidad) };
+};
+
+export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar = () => {}) => {
+  const gl = lienzo.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
+  if (!gl) throw new Error("Sin WebGL");
+
+  const { programa, malla, usar: aplicar } = taller(gl);
+  const { agujas, luces, esferas, azar, filas } = bosque(detalle);
+  const pieza = cuerpo();
+  const copos = Array.from({ length: Math.round(170 * detalle) }, () => [azar() * 3.6 - 1.8, azar() * 3.4, azar() * 2.6 - 1.2, azar(), 0.1 + azar() * 0.2, 0.018 + azar() ** 3 * 0.05]).flat();
+  const tela = (unidad, imagen) => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unidad);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    if (imagen) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagen);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+      if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  };
+
+  let p;
+  let m;
+  let telas = [null, null];
+  const armar = () => {
+    p = { agujas: programa(AGUJAS), luces: programa(LUCES), esferas: programa(ESFERAS), solidos: programa(SOLIDOS), aire: programa(AIRE), destellos: programa(DESTELLOS) };
+    m = {
+      agujas: malla(filas, CAMPOS),
+      luces: malla(luces.flatMap(({ p: q, h, i, tono }) => [...q, (i * 0.6180339) % 1, tono, h, i]), [["aPos", 3], ["aDatos", 4]]),
+      esferas: malla(esferas.flatMap(({ p: q, radio, tono, h, azar: z }) => [...q, radio, tono, h, z]), [["aPos", 3], ["aDatos", 4]]),
+      solidos: malla(pieza.datos, [["aPos", 3], ["aNormal", 3], ["aColor", 3], ["aTela", 3]]),
+      aire: malla(copos, [["aCopo", 4], ["aDatos", 2]]),
+      destellos: malla(ESQUINAS, [["aEsquina", 2]]),
+    };
+    telas.forEach((imagen, unidad) => tela(unidad, imagen));
+  };
+  armar();
+
+  let densa = 1;
+  let brillo = false;
+  let tiempo = quieto ? 60 : 0;
+  let giro = GIRO;
+  let vel = RITMO;
+  let mira = [0, 0];
+  let miraMeta = [0, 0];
+  let ola = 9;
+  let fuerza = 0;
+  let empuje = 0;
+  let calidad = 1;
+  let medidas = null;
+  let cuadros = 0;
+  let sumados = 0;
+
+  const usar = (nombre, uniformes) => aplicar(p[nombre], m[nombre], uniformes);
 
   const pintar = () => {
     if (!medidas || gl.isContextLost()) return;
-    const { ancho, alto, arbol: lugar } = medidas;
-    const inclina = INCLINA + mira[1] * 0.12;
-    const foco = (FOCO * lugar.talla) / alto;
-    // El lienzo cubre toda la portada, pero la cámara deja el árbol centrado en su caja.
-    const camara = multiplicar(
-      new Float32Array([(FOCO * lugar.talla) / ancho, 0, 0, 0, 0, foco, 0, 0, 1 - (2 * lugar.x) / ancho, (2 * lugar.y) / alto - 1, -1.4, -1, 0, 0, -6, 0]),
-      giroX(inclina, 0, -LEJOS)
-    );
-    const rueda = giroY(giro + mira[0] * 0.3);
-    const vista = multiplicar(camara, rueda);
-    const total = multiplicar(giroX(inclina, 0, 0), rueda);
-    const giro3 = new Float32Array([total[0], total[1], total[2], total[4], total[5], total[6], total[8], total[9], total[10]]);
-    const comunes = { uT: tiempo, uOlaV: ola, uFuerzaV: fuerza, uFuerza: fuerza, uOla: ola, uVista: vista, uCamara: camara, uGiro: giro3, uRueda: [rueda[0], rueda[8]], uAspecto: ancho / alto, uFoco: foco, uDifumina: medidas.difumina ? 1 : 0, uTexto: (2 * (medidas.texto ?? -ancho)) / ancho - 1, uEscala: lugar.talla * densa * FOCO * 0.5, uGrosor: (0.0044 * foco) / Math.sqrt(calidad) };
+    const comunes = enfocar(medidas, { tiempo, giro, mira, ola, fuerza, densa, calidad });
 
     gl.depthMask(true);
     gl.clearColor(0, 0, 0, 0);
@@ -639,35 +670,15 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
     gl.drawArrays(gl.POINTS, 0, m.aire.cuantos);
 
     gl.disable(gl.DEPTH_TEST);
-    const cima = [0, CIMA + 0.19, 0];
-    const destello = (forma, tam, color, alfa, gira = 0, centro = cima) => {
+    const destello = (forma, tam, color, alfa, gira = 0) => {
       if (alfa < 0.01) return;
-      usar("destellos", { ...comunes, uCentro: centro, uTam: [tam, tam], uColor: color, uForma: forma, uAlfa: alfa, uGira: gira });
+      usar("destellos", { ...comunes, uCentro: PUNTA, uTam: [tam, tam], uColor: color, uForma: forma, uAlfa: alfa, uGira: gira });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    // La estrella cruza el cielo desde el borde de la pantalla y deja una estela.
-    const orilla = Math.min(4.6, (lugar.x / lugar.talla) * 2 * (LEJOS / FOCO) + 0.25);
-    const ruta = (t) => {
-      const v = limitar((t - CAE + VIAJE) / VIAJE) ** 1.5;
-      const [a, b, d] = [(1 - v) ** 2, 2 * (1 - v) * v, v * v];
-      return [-orilla * (a + b * 0.42), 1.75 * a + 2.5 * b + cima[1] * d, 0.5 * a + 0.9 * b];
-    };
-    if (tiempo > CAE - VIAJE && tiempo < CAE + 0.35) {
-      const queda = limitar((CAE + 0.35 - tiempo) / 0.35);
-      for (let k = 38; k > 0; k--) {
-        const u = 1 - k / 39;
-        destello(0, 0.1 + 0.12 * u, [mezclar(0.21, 1, u), mezclar(0.92, 0.85, u), mezclar(0.71, 0.5, u)], u ** 1.6 * 0.4 * queda, 0, ruta(tiempo - k * 0.0075));
-      }
-      if (tiempo < CAE) {
-        destello(0, 0.42, [1, 0.8, 0.42], 0.9, 0, ruta(tiempo));
-        destello(1, 0.5, [1, 0.96, 0.82], 1, tiempo * 5, ruta(tiempo));
-      }
-    }
     const brilla = limitar((tiempo - CAE) / 0.25) * (0.82 + 0.18 * Math.sin(tiempo * 2.3));
     const golpe = tiempo > CAE ? Math.exp(-(tiempo - CAE) * 2.4) : 0;
-    destello(0, 0.8 + golpe * 2.6, [1, 0.74, 0.32], (0.5 + golpe * 0.75 + fuerza * 0.3) * brilla);
-    destello(1, 0.7 + golpe * 1.5, [1, 0.93, 0.72], (0.85 + golpe) * brilla, tiempo * 0.12);
-    if (golpe > 0.02) destello(2, (1 - golpe) * 4.2 + 0.1, [1, 0.9, 0.6], golpe * 0.7);
+    destello(0, 0.8 + golpe * 0.8, [1, 0.74, 0.32], (0.5 + golpe * 0.6 + fuerza * 0.3) * brilla);
+    destello(1, 0.7 + golpe * 0.9, [1, 0.93, 0.72], (0.85 + golpe) * brilla, tiempo * 0.12);
   };
 
   const ajustar = () => {
@@ -694,7 +705,7 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
       cuadros = sumados = 0;
     }
     empuje *= Math.exp(-dt * 2.4);
-    vel += (0.42 + empuje - vel) * (1 - Math.exp(-dt * 2.4));
+    vel += (RITMO + empuje - vel) * (1 - Math.exp(-dt * 2.4));
     giro += vel * dt;
     const k = 1 - Math.exp(-dt * 7);
     mira = mira.map((x, i) => x + (miraMeta[i] - x) * k);
@@ -730,6 +741,79 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
     },
     mirar(x, y) {
       miraMeta = [x, y];
+    },
+  };
+};
+
+// Lluvia de hojas de la entrada, en un lienzo tan grande como la portada. Al terminar se retira y deja de costar.
+export const lluvia = (lienzo, { detalle = 1 }, alPintar, avisar) => {
+  const gl = lienzo.getContext("webgl", { antialias: true, alpha: true, depth: false, premultipliedAlpha: true });
+  if (!gl) throw new Error("Sin WebGL");
+  const { programa, malla, usar } = taller(gl);
+  const { agujas, filas } = bosque(detalle);
+  const vuelan = agujas.findIndex(({ azar }) => azar >= VUELAN);
+  const hojas = [programa(AGUJAS), malla(filas.subarray(0, vuelan * 51), CAMPOS)];
+  const luz = [programa(DESTELLOS), malla(ESQUINAS, [["aEsquina", 2]])];
+  let medidas = null;
+  let tiempo = 0;
+  let giro = GIRO;
+  let acabo = false;
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+
+  alPintar((dt) => {
+    if (!medidas || acabo) return;
+    tiempo += dt;
+    giro += RITMO * dt;
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (tiempo > CAE + 2.2 || gl.isContextLost()) {
+      acabo = true;
+      return avisar("fin");
+    }
+    const { arbol: lugar, densidad } = medidas;
+    const comunes = enfocar(medidas, { tiempo, giro, densa: densidad });
+    if (tiempo < 3.3) {
+      usar(...hojas, comunes);
+      gl.drawArrays(gl.TRIANGLES, 0, vuelan * 3);
+    }
+    const destello = (forma, tam, color, alfa, gira = 0, centro = PUNTA) => {
+      if (alfa < 0.01) return;
+      usar(...luz, { ...comunes, uCentro: centro, uTam: [tam, tam], uColor: color, uForma: forma, uAlfa: alfa, uGira: gira });
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    // La estrella cruza el cielo desde el borde de la pantalla y deja una estela.
+    const orilla = Math.min(4.6, (lugar.x / lugar.talla) * 2 * (LEJOS / FOCO) + 0.25);
+    const ruta = (t) => {
+      const v = limitar((t - CAE + VIAJE) / VIAJE) ** 1.5;
+      const [a, b, d] = [(1 - v) ** 2, 2 * (1 - v) * v, v * v];
+      return [-orilla * (a + b * 0.42), 1.75 * a + 2.5 * b + PUNTA[1] * d, 0.5 * a + 0.9 * b];
+    };
+    if (tiempo > CAE - VIAJE && tiempo < CAE + 0.35) {
+      const queda = limitar((CAE + 0.35 - tiempo) / 0.35);
+      for (let k = 38; k > 0; k--) {
+        const u = 1 - k / 39;
+        destello(0, 0.1 + 0.12 * u, [mezclar(0.21, 1, u), mezclar(0.92, 0.85, u), mezclar(0.71, 0.5, u)], u ** 1.6 * 0.4 * queda, 0, ruta(tiempo - k * 0.0075));
+      }
+      if (tiempo < CAE) {
+        destello(0, 0.42, [1, 0.8, 0.42], 0.9, 0, ruta(tiempo));
+        destello(1, 0.5, [1, 0.96, 0.82], 1, tiempo * 5, ruta(tiempo));
+      }
+    }
+    const golpe = tiempo > CAE ? Math.exp(-(tiempo - CAE) * 2.4) : 0;
+    if (golpe < 0.006) return;
+    destello(0, 3.4, [1, 0.74, 0.32], golpe * 0.9);
+    destello(2, (1 - golpe) * 4.2 + 0.1, [1, 0.9, 0.6], golpe * 0.7);
+  });
+  return {
+    medir(nuevas) {
+      medidas = nuevas;
+      lienzo.width = Math.round(nuevas.ancho * nuevas.densidad);
+      lienzo.height = Math.round(nuevas.alto * nuevas.densidad);
+      gl.viewport(0, 0, lienzo.width, lienzo.height);
+    },
+    quitar() {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 };

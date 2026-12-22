@@ -1,5 +1,5 @@
-import { crearRitmo } from "./ritmo.js?v=23";
-import { motores } from "./motores.js?v=23";
+import { crearRitmo } from "./ritmo.js?v=24";
+import { motores } from "./motores.js?v=24";
 
 const piezas = new Map();
 let ritmo = null;
