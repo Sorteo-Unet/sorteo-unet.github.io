@@ -99,10 +99,11 @@ function iniciar() {
   const lanzar = (x, y, colores) => cohetes.push({ x: x + azar(-50, 50), y: alto + 10, x1: x, y1: y, t: 0, dura: 0.65, colores });
   const rafaga = (colores) => [0.2, 0.52, 0.82].forEach((px, i) => setTimeout(() => lanzar(ancho * px, alto * azar(0.18, 0.38), colores), i * 330));
 
-  addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button, summary, .arbol, .bombillo, .escena, .barra")) return;
-    lanzar(e.clientX, e.clientY, e.target.closest("#como-participar, #bases") ? CLARO : OSCURO);
-  });
+  const lanzarEn = (e) => lanzar(e.clientX, e.clientY, e.target.closest("#como-participar, #bases") ? CLARO : OSCURO);
+  const ocupado = (e) => e.target.closest("a, button, summary, .arbol, .bombillo, .escena, .barra");
+  if (fino) addEventListener("pointerdown", (e) => ocupado(e) || lanzarEn(e));
+  else toques(lanzarEn, ocupado);
+
   if (fino) {
     addEventListener("pointermove", (e) => {
       raton.x = e.clientX;
@@ -117,7 +118,8 @@ function iniciar() {
       rafaga(OSCURO);
     }
   }, { threshold: 0.35 });
-  [$(".portada"), premio, $("#organizan")].forEach((zona) => zona && vistos.observe(zona));
+  // En telefonos los fuegos salen solo con los tres toques.
+  if (fino) [$(".portada"), premio, $("#organizan")].forEach((zona) => zona && vistos.observe(zona));
 
   const mover = () => {
     const caja = cifra.getBoundingClientRect();
@@ -290,4 +292,58 @@ function iniciar() {
   addEventListener("resize", medir);
   requestAnimationFrame(paso);
   escribir();
+}
+
+// Tres toques seguidos con la pagina quieta; deslizar nunca cuenta como toque.
+function toques(lanzarEn, ocupado) {
+  const NECESARIOS = 3;
+  const aviso = Object.assign(document.createElement("p"), { className: "aviso-toques", textContent: "Toca 3 veces seguidas y lanza fuegos artificiales" });
+  aviso.setAttribute("aria-hidden", "true");
+  document.body.append(aviso);
+  let inicio = null;
+  let seguidos = 0;
+  let ultimo = 0;
+  let movida = 0;
+  let avisos = 0;
+  let espera = 0;
+
+  const ocultar = () => aviso.classList.remove("visible");
+  const programar = () => {
+    clearTimeout(espera);
+    if (avisos >= 2) return;
+    espera = setTimeout(() => {
+      if ($(".escena")) return programar();
+      avisos++;
+      aviso.classList.add("visible");
+      setTimeout(ocultar, 5000);
+    }, 3500);
+  };
+
+  addEventListener("scroll", () => {
+    movida = performance.now();
+    seguidos = 0;
+    ocultar();
+    programar();
+  }, { passive: true });
+  addEventListener("pointerdown", (e) => {
+    inicio = e.isPrimary && !ocupado(e) ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  });
+  addEventListener("pointercancel", () => {
+    inicio = null;
+    seguidos = 0;
+  });
+  addEventListener("pointerup", (e) => {
+    const ahora = performance.now();
+    const toque = inicio && ahora - inicio.t < 350 && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) < 12 && inicio.t - movida > 250;
+    inicio = null;
+    if (!toque) return (seguidos = 0);
+    seguidos = ahora - ultimo < 600 ? seguidos + 1 : 1;
+    ultimo = ahora;
+    if (seguidos < NECESARIOS) return;
+    avisos = 2;
+    clearTimeout(espera);
+    ocultar();
+    lanzarEn(e);
+  });
+  programar();
 }
