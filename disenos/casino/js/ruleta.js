@@ -1,15 +1,15 @@
 import { SUPABASE_URL, SUPABASE_KEY, SORTEO } from "../../../config.js";
-import { alternarSonido, estadoSonido } from "./altavoz.js?v=24";
-import { presentar } from "./escena.js?v=24";
+import { alternarSonido, estadoSonido } from "./altavoz.js?v=25";
+import { presentar } from "./escena.js?v=25";
 
 const ensayo = new URLSearchParams(location.search).get("ensayo");
-const simular = ensayo === null ? null : import("./ensayo.js?v=24").then((modulo) => modulo.simular);
+const simular = ensayo === null ? null : import("./ensayo.js?v=25").then((modulo) => modulo.simular);
 
 const GAJOS = 24;
 const ANGULO = 360 / GAJOS;
 const PAUSA = 2500;
 const EN_VIVO = 60000;
-const PUESTOS = 3;
+const PUESTOS = 4;
 
 const disco = document.querySelector(".ruleta__disco");
 const celdas = document.querySelector(".incognitas");
@@ -164,7 +164,7 @@ const revisar = async () => {
     if (animar) await esperar(PAUSA);
   }
   mensaje.textContent =
-    mostrados.size === PUESTOS ? "Ya tenemos a los tres ganadores." : "Hay un puesto que se va a sortear de nuevo.";
+    mostrados.size === PUESTOS ? "Ya tenemos a los cuatro ganadores." : "Hay un puesto que se va a sortear de nuevo.";
   if (simular) mensaje.textContent = "Fin del ensayo: los nombres son inventados.";
 };
 

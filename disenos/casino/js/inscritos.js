@@ -1,5 +1,5 @@
 import { SORTEO } from "../../../config.js";
-import { rpc } from "./ruleta.js?v=24";
+import { rpc } from "./ruleta.js?v=25";
 
 // Cuántos estudiantes van inscritos. Sale a partir de `contadorDesde`, para que al principio no se vea vacío.
 const DESDE = SORTEO.contadorDesde ?? 20;

@@ -32,7 +32,7 @@ export const SORTEO = {
     },
     {
       titulo: "Sorteo",
-      texto: "Se hace el {sorteo} con una ruleta que se ve en vivo en esta página. Salen tres ganadores distintos, elegidos al azar entre las inscripciones válidas."
+      texto: "Se hace el {sorteo} con una ruleta que se ve en vivo en esta página. Salen cuatro ganadores distintos, elegidos al azar entre las inscripciones válidas."
     },
     {
       titulo: "Premio",

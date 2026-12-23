@@ -1,5 +1,5 @@
-import { agenda, aleatorio, DENTRO, elastico, encuadre, GAJOS, marcas, modulo, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=24";
-import { brillo, encuadrar, hojaDe, limitar, mezclar, VUELTA } from "./trazo.js?v=24";
+import { agenda, aleatorio, DENTRO, elastico, encuadre, GAJOS, marcas, modulo, PASO, planear, suave, tensar, TONOS, tramo } from "./plan.js?v=25";
+import { brillo, encuadrar, hojaDe, limitar, mezclar, VUELTA } from "./trazo.js?v=25";
 
 // Dibujo de la escena del ganador. Los textos los pone la página (escena.js); aquí van la rueda, las luces y el confeti.
 const LUCES = 48;

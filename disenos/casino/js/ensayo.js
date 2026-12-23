@@ -4,7 +4,7 @@ const NOMBRES = [
   "Grace H.", "Hedy L.", "Katherine J.", "Guglielmo M.", "Samuel M.", "Gustav K.", "Jack K.", "Robert N.", "John B.", "Lise M.",
   "Rosalind F.", "Emmy N.", "Carl G.", "Isaac N.", "Galileo G.", "Albert E.", "Richard F.", "Blaise P.", "Jacinto C.", "Humberto F.", "Nikola T.",
 ];
-const GANADORES = ["Nikola Tesla", "Ada Lovelace", "Humberto Fernández Morán"];
+const GANADORES = ["Nikola Tesla", "Ada Lovelace", "Humberto Fernández Morán", "Grace Hopper"];
 
 const ESPERA = 10000;
 const inicio = Date.now();

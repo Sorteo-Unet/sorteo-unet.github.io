@@ -1,4 +1,4 @@
-import { alternarSonido, estadoSonido, sonar } from "./altavoz.js?v=14";
+import { alternarSonido, estadoSonido, sonar } from "./altavoz.js?v=24";
 
 const VUELTA = Math.PI * 2;
 const GAJOS = 24;

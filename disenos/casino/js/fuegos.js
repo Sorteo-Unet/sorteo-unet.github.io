@@ -1,4 +1,4 @@
-import { montar } from "./lienzos.js?v=24";
+import { montar } from "./lienzos.js?v=25";
 
 // Fuegos artificiales de toda la página, en un solo lienzo que se muestra cuando hace falta.
 const fino = matchMedia("(hover: hover) and (pointer: fine)").matches;

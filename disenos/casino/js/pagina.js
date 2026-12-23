@@ -169,10 +169,10 @@ import { SORTEO as config } from "../../../config.js?v=16";
   const consulta = (datos) => Object.entries(datos).map(([clave, valor]) => `${clave}=${encodeURIComponent(valor)}`).join("&");
   const google = `https://calendar.google.com/calendar/render?${consulta({
     action: "TEMPLATE",
-    text: "Sorteo de Navidad: 3 cupones de Devin Max",
+    text: "Sorteo de Navidad: 4 cupones de Devin Max",
     dates: `${enUTC(sorteo)}/${enUTC(new Date(+sorteo + 1800000))}`,
     ctz: ZONA,
-    details: `La ruleta gira en vivo y salen los tres ganadores: ${sitio}`,
+    details: `La ruleta gira en vivo y salen los cuatro ganadores: ${sitio}`,
     location: sitio,
   })}`;
   if (enAplicacion) {
@@ -266,10 +266,10 @@ import { SORTEO as config } from "../../../config.js?v=16";
     pronto: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: gratis },
     programado: { boton: "Inscripciones muy pronto", corto: "Muy pronto", nota: `Abren el ${momento(apertura)} para cuentas @unet.edu.ve.`, titulo: "Las inscripciones abren en", etiqueta: "Abre en", meta: apertura },
     abierto: { boton: "Participar ahora", corto: "Participar", enlace: config.formulario, nueva: true, nota: "Entra con tu cuenta @unet.edu.ve: las respuestas desde Gmail u otro correo no cuentan. Una inscripción por persona." },
-    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.`, titulo: "El sorteo empieza en", etiqueta: "Sorteo en", meta: sorteo, mensaje: `El ${datos.sorteo} se sortean 3 cupones de Devin Max entre estudiantes de la UNET. Mira la ruleta en vivo:` },
+    cerrado: { boton: "Ver el sorteo en vivo", corto: "Ver sorteo", enlace: "#en-vivo", nota: `Las inscripciones cerraron el ${datos.cierre}.`, titulo: "El sorteo empieza en", etiqueta: "Sorteo en", meta: sorteo, mensaje: `El ${datos.sorteo} se sortean 4 cupones de Devin Max entre estudiantes de la UNET. Mira la ruleta en vivo:` },
     finalizado: { boton: "Ver a los ganadores", corto: "Ganadores", enlace: "#ganadores", nota: "El sorteo terminó. Gracias por participar.", etiqueta: "Sorteo" },
   };
-  const MENSAJE = `Sorteo de Navidad para estudiantes de la UNET: 3 cupones de Devin Max, de 200 dólares cada uno. Participar es gratis y las inscripciones cierran el ${datos.cierre}:`;
+  const MENSAJE = `Sorteo de Navidad para estudiantes de la UNET: 4 cupones de Devin Max, de 200 dólares cada uno. Participar es gratis y las inscripciones cierran el ${datos.cierre}:`;
   const estadoEn = (instante) =>
     ganadores.length ? "finalizado" : instante >= cierre ? "cerrado" : !config.formulario ? "pronto" : instante < apertura ? "programado" : "abierto";
   const vestir = (elemento, texto, enlace, nueva) => {

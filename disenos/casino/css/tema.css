@@ -592,6 +592,11 @@ h2,
   color: #fff;
 }
 
+.cupon:nth-child(4) {
+  background: #9db4ff;
+  color: var(--tinta);
+}
+
 .cupon:nth-child(3) {
   background: var(--menta);
   color: var(--tinta);
