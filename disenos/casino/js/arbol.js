@@ -139,7 +139,9 @@ function plantar(caja) {
     };
     cielo.style.height = `${fondo}px`;
     cubrir(".cielo__arbol", pedir, Math.max(0, Math.round(x - talla * 0.56)), Math.min(ancho, Math.round(x + talla * 0.56)), 1.5);
-    if (llover) cubrir(".cielo__lluvia", llover, 0, ancho, 1.1, { lluvia: true, difumina: arriba > 0, texto: columna <= left ? columna : -ancho });
+    // La lluvia pasa rápido: le basta cerca de un millón de puntos, aunque la pantalla sea grande.
+    const suelta = Math.min(1.5, Math.max(0.7, Math.sqrt(1e6 / (ancho * (fondo - arriba)))));
+    if (llover) cubrir(".cielo__lluvia", llover, 0, ancho, suelta, { lluvia: true, difumina: arriba > 0, texto: columna <= left ? columna : -ancho });
     for (const [clave, valor] of [["x", x], ["y", y], ["r", talla * 0.8]]) document.documentElement.style.setProperty(`--halo-${clave}`, `${valor.toFixed(1)}px`);
   };
   const vigia = new ResizeObserver(medir);

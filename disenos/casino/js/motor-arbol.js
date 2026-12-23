@@ -747,7 +747,7 @@ export const arbol = (lienzo, { detalle = 1, quieto = false }, alPintar, avisar 
 
 // Lluvia de hojas de la entrada, en un lienzo tan grande como la portada. Al terminar se retira y deja de costar.
 export const lluvia = (lienzo, { detalle = 1 }, alPintar, avisar) => {
-  const gl = lienzo.getContext("webgl", { antialias: true, alpha: true, depth: false, premultipliedAlpha: true });
+  const gl = lienzo.getContext("webgl", { antialias: false, alpha: true, depth: false, premultipliedAlpha: true });
   if (!gl) throw new Error("Sin WebGL");
   const { programa, malla, usar } = taller(gl);
   const { agujas, filas } = bosque(detalle);
