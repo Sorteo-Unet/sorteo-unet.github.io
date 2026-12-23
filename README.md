@@ -17,7 +17,7 @@ Casi todo lo que cambia está en `config.js`, dentro de `SORTEO`. Se puede edita
 | `formulario` | Enlace del formulario de Google. Vacío muestra «Inscripciones muy pronto» | `"https://forms.gle/..."` |
 | `instagram` | Cuentas que hay que seguir, sin @ | `["cuenta_uno", "cuenta_dos"]` |
 | `contacto` | WhatsApp de contacto | `"0424-0000000"` |
-| `organizadores` | Nombres de los organizadores | `["Nombre Apellido"]` |
+| `organizadores` | Nombres de los organizadores y su Instagram, sin @ | `[{ nombre: "Nombre Apellido", instagram: "usuario" }]` |
 | `ganadores` | Ganadores; al llenarlo, la página pasa a mostrar el resultado | `[{ nombre: "Nombre Apellido", foto: "img/ganadores/1.jpg" }]` |
 | `capturaSorteo` | Imagen de la ruleta al terminar | `"img/ganadores/ruleta.jpg"` |
 | `bases` | Reglas del sorteo, cada una con `titulo` y `texto` | |

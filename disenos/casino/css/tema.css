@@ -803,7 +803,6 @@ h2,
 }
 
 .organizador {
-  padding: 12px 0;
   border: 0;
   border-top: 1px solid var(--linea-fuerte);
   border-radius: 0;
@@ -813,6 +812,30 @@ h2,
   font-stretch: 78%;
   line-height: 1.05;
   letter-spacing: -0.025em;
+}
+
+.organizador__enlace {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 0;
+}
+
+@media (min-width: 760px) {
+  .organizador__enlace {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.organizador__cuenta {
+  color: var(--menta);
+  font-family: var(--cuerpo);
+  font-size: 1rem;
+  font-weight: 600;
+  font-stretch: normal;
+  letter-spacing: 0;
 }
 
 .organizador__avatar {

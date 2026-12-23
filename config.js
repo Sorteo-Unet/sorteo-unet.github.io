@@ -9,7 +9,13 @@ export const SORTEO = {
   formulario: "https://docs.google.com/forms/d/e/1FAIpQLScFCq_C42qfsSaZa_K-HD9HlwE8iO81iFGXWIlyPuEpzXt3Sw/viewform?pli=1",
   instagram: ["ceie_unet"],
   contacto: "0424-7159005",
-  organizadores: ["Roberth Olivares", "Ernesto Pernía", "José David Vivas", "José David Fortoul"],
+  organizadores: [
+    { nombre: "Roberth Olivares", instagram: "rob_rth" },
+    { nombre: "Ernesto Pernía", instagram: "ernestoper04" },
+    { nombre: "José David Vivas", instagram: "j_vbautista" },
+    { nombre: "José David Fortoul", instagram: "jose_david_fortoul" },
+    { nombre: "Dara Omaña", instagram: "dnat_ing" }
+  ],
   ganadores: [],
   capturaSorteo: "",
   contadorDesde: 20,

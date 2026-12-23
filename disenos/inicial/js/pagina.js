@@ -1,4 +1,4 @@
-import { SORTEO as config } from "../../../config.js?v=24";
+import { SORTEO as config } from "../../../config.js?v=25";
 
 (() => {
   const $ = (selector, raiz = document) => raiz.querySelector(selector);
@@ -82,7 +82,7 @@ import { SORTEO as config } from "../../../config.js?v=24";
   }
 
   const fichas = {
-    organizadores: enumerar(organizadores),
+    organizadores: enumerar(organizadores.map(({ nombre }) => nombre)),
     cuentas: cuentas.length ? enumerar(cuentas.map((usuario) => `@${usuario}`)) : "las cuentas que se anunciarán en esta página",
     cierre: momento(cierre, { anio: true }),
     sorteo: momento(sorteo, { anio: true }),
@@ -134,13 +134,22 @@ import { SORTEO as config } from "../../../config.js?v=24";
   rotularBases();
 
   const listaOrganizadores = $("#lista-organizadores");
-  organizadores.forEach((nombre) => {
+  organizadores.forEach(({ nombre, instagram }) => {
     const ficha = crear("li", "organizador");
+    const enlace = crear(instagram ? "a" : "span", "organizador__enlace");
     const avatar = crear("span", "organizador__avatar", iniciales(nombre));
     avatar.setAttribute("aria-hidden", "true");
     ficha.dataset.revelar = "";
     ficha.style.setProperty("--orden", listaOrganizadores.children.length);
-    ficha.append(avatar, nombre);
+    enlace.append(avatar, crear("span", "", nombre));
+    if (instagram) {
+      enlace.href = `https://www.instagram.com/${encodeURIComponent(instagram)}/`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener";
+      enlace.setAttribute("aria-label", `${nombre}, Instagram @${instagram}`);
+      enlace.append(crear("span", "organizador__cuenta", `@${instagram} ↗`));
+    }
+    ficha.append(enlace);
     listaOrganizadores.append(ficha);
   });
   if (config.contacto) {
