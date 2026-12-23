@@ -1088,8 +1088,8 @@ h3 {
   box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
   opacity: min(1, calc(0.25 + var(--abre, 1) * 1.5));
-  transform: translate(calc((var(--i) - 1) * 24% * var(--abre, 1)), calc((var(--i) - 1) * (var(--i) - 1) * 16px * var(--abre, 1) + (1 - var(--abre, 1)) * 34px))
-    rotate(calc((var(--i) - 1) * 10deg * var(--abre, 1))) scale(calc(0.88 + 0.12 * var(--abre, 1)));
+  transform: translate(calc((var(--i) - 1.5) * 19% * var(--abre, 1)), calc((var(--i) - 1.5) * (var(--i) - 1.5) * 9px * var(--abre, 1) + (1 - var(--abre, 1)) * 34px))
+    rotate(calc((var(--i) - 1.5) * 8deg * var(--abre, 1))) scale(calc(0.88 + 0.12 * var(--abre, 1)));
 }
 
 .cupon:nth-child(2) {
@@ -2065,7 +2065,7 @@ h3 {
 
 @media (min-width: 760px) {
   .ganadores {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .premio {

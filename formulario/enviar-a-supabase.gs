@@ -5,7 +5,7 @@
 const SUPABASE_URL = 'https://ebczrhznygnmhrmyqcbq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_00QT0VWv4fAzSy_sgOc__w_boTqvrHE';
 const CIERRE = '2026-12-24T12:00:00-04:00';
-const SORTEO = '2026-12-24T15:00:00-04:00';
+const AVISOS = '2026-12-24T15:10:00-04:00';
 const DIAS_DE_AVISOS = 7;
 const PAGINA = 'https://sorteo-unet.github.io/';
 
@@ -96,9 +96,9 @@ function llamar(funcion, datos) {
   return JSON.parse(r.getContentText());
 }
 
-// Corre cada minuto, pero solo actua desde la hora del sorteo.
+// Corre cada minuto, pero solo actua desde la hora de los avisos.
 function avisarGanadores() {
-  const pasado = Date.now() - new Date(SORTEO).getTime();
+  const pasado = Date.now() - new Date(AVISOS).getTime();
   if (pasado < 0 || pasado > DIAS_DE_AVISOS * 86400000) return;
 
   const p_token = PropertiesService.getScriptProperties().getProperty('TOKEN_FORMULARIO');
@@ -120,7 +120,7 @@ function enviarAviso(correo, nombre, prueba) {
   const whatsapp = PropertiesService.getScriptProperties().getProperty('WHATSAPP');
   const texto = [
     'Hola, ' + nombre.trim().split(/\s+/)[0] + ':',
-    '¡Felicidades! Eres uno de los 3 ganadores del sorteo de cupones de Devin Max, organizado por miembros del Centro de Estudiantes de Ingeniería Electrónica de la UNET.',
+    '¡Felicidades! Eres uno de los 4 ganadores del sorteo de cupones de Devin Max, organizado por miembros del Centro de Estudiantes de Ingeniería Electrónica de la UNET.',
     'Para recibir tu cupón, escríbenos por WhatsApp al ' + whatsapp + ' en las próximas 48 horas y ten a mano tu carnet estudiantil. Antes de entregarlo, comprobaremos que sigues a @ceie_unet.',
     'Puedes ver el resultado aquí: ' + PAGINA,
     'Nunca te pediremos contraseñas ni dinero.',

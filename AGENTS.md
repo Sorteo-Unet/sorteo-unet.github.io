@@ -28,7 +28,7 @@ Sitio estático del sorteo, publicado con GitHub Pages desde la rama `main`. No 
 ## Verificación
 
 - Vista previa: `python3 -m http.server 8000` y abrir http://localhost:8000.
-- Simular una fecha: `?ahora=2026-12-24T13:00:00-04:00`. Ensayar el sorteo: `?ensayo` (tres ganadores) o `?ensayo=1`.
+- Simular una fecha: `?ahora=2026-12-24T13:00:00-04:00`. Ensayar el sorteo: `?ensayo` (cuatro ganadores) o `?ensayo=1`.
 - Revisar en ancho de teléfono (390 px) y de escritorio, y en todos los estados, antes de subir cambios.
 - Revisar también en Safari: en iPhone todos los navegadores usan su motor, y hay fondos que Chrome pinta y Safari no.
 

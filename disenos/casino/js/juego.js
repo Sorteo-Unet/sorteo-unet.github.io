@@ -1,5 +1,5 @@
 // Giro de practica: la misma escena del sorteo real, con premios en broma.
-import { presentar } from "./escena.js?v=23";
+import { presentar } from "./escena.js?v=24";
 
 const boton = document.getElementById("practicar");
 const sale = document.getElementById("practica-sale");

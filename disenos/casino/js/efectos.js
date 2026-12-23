@@ -1,6 +1,6 @@
-import { celebrar, confeti as lanzarConfeti } from "./fuegos.js?v=23";
-import { montar } from "./lienzos.js?v=23";
-import { colgar } from "./motor-guirnalda.js?v=23";
+import { celebrar, confeti as lanzarConfeti } from "./fuegos.js?v=24";
+import { montar } from "./lienzos.js?v=24";
+import { colgar } from "./motor-guirnalda.js?v=24";
 
 (() => {
   const raiz = document.documentElement;
